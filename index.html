@@ -3,7 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart Bill - Business Management</title>
+<title>Smart Bill – Billing, Inventory & Business Management Software</title>
+<meta name="description" content="Manage your business with Smart Bill. Create bills and quotations, track customers and payments, manage products and inventory, and monitor your business from one simple dashboard.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://vermaa06.github.io/Smart-bill-/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Smart Bill – Simple Business Management">
+<meta property="og:description" content="Create bills and quotations, manage customers, inventory and payments with Smart Bill.">
+<meta property="og:url" content="https://vermaa06.github.io/Smart-bill-/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Smart Bill – Business Management">
+<meta name="twitter:description" content="Billing, quotations, customers, inventory and payment tracking in one place.">
 
 <style>
 *{
@@ -822,15 +832,76 @@ body.dark .calendar-day-name{background:#172337!important;color:#cbd5e1!importan
 }
 </style>
 
+
+<style id="smartbill-public-home-style">
+#publicHome{min-height:100vh;background:#f8faff;color:#172033;font-family:Inter,Arial,sans-serif}
+.public-nav{height:76px;max-width:1180px;margin:auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+.public-brand{font-size:23px;font-weight:900;color:#172554;letter-spacing:-.6px}
+.public-nav-actions{display:flex;gap:10px;align-items:center}
+.public-nav button,.public-cta{border:0;border-radius:11px;padding:12px 19px;font-weight:800;cursor:pointer}
+.public-login{background:#eaf0ff;color:#1d4ed8}.public-start{background:#2563eb;color:#fff;box-shadow:0 9px 22px #2563eb35}
+.public-hero{max-width:1180px;margin:22px auto 0;padding:75px 30px 70px;border-radius:28px;background:linear-gradient(120deg,#101d3b,#1d4ed8 65%,#6d28d9);color:#fff;position:relative;overflow:hidden}
+.public-hero:after{content:"";position:absolute;width:360px;height:360px;border:1px solid #ffffff30;border-radius:50%;right:-80px;top:-100px;box-shadow:0 0 0 45px #ffffff09,0 0 0 90px #ffffff08}
+.public-hero-inner{max-width:760px;position:relative;z-index:1}.public-eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:900;color:#bfdbfe}
+.public-hero h1{font-size:clamp(36px,6vw,58px);line-height:1.08;letter-spacing:-1.7px;margin:17px 0}.public-hero p{font-size:17px;line-height:1.75;color:#e0e7ff;max-width:690px}.public-hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:27px}.public-hero .public-start{background:#fff;color:#1d4ed8;padding:15px 22px}.public-learn{background:#ffffff18;color:#fff;border:1px solid #ffffff40!important;padding:15px 22px!important}
+.public-section{max-width:1180px;margin:0 auto;padding:65px 24px}.public-section h2{text-align:center;font-size:30px;letter-spacing:-.7px;margin-bottom:12px}.public-lead{text-align:center;color:#64748b;max-width:700px;margin:0 auto 30px;line-height:1.7}
+.public-features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.public-feature{background:#fff;border:1px solid #e5eaf2;border-radius:18px;padding:23px;box-shadow:0 8px 28px #0f172a0b}.public-feature-icon{font-size:27px;margin-bottom:13px}.public-feature h3{font-size:17px;margin-bottom:8px}.public-feature p{font-size:14px;line-height:1.65;color:#64748b}
+.public-bottom{max-width:1180px;margin:0 auto 55px;padding:36px 25px;border-radius:22px;background:#eef4ff;text-align:center}.public-bottom h2{font-size:27px;margin-bottom:10px}.public-bottom p{color:#64748b;margin-bottom:18px}.public-footer{text-align:center;padding:25px;color:#64748b;font-size:13px;border-top:1px solid #e5eaf2}
+@media(max-width:750px){.public-nav{padding:0 16px}.public-hero{margin:10px 12px 0;padding:52px 23px;border-radius:21px}.public-features{grid-template-columns:1fr}.public-section{padding:48px 17px}.public-nav-actions button{padding:10px 12px}.public-brand{font-size:19px}}
+</style>
+
 </head>
 
 <body>
+<script>document.addEventListener("DOMContentLoaded",function(){var y=document.getElementById("publicYear");if(y)y.textContent=new Date().getFullYear();});</script>
+
+<!-- Public landing page: visible to visitors and search engines -->
+<section id="publicHome">
+  <nav class="public-nav" aria-label="Main navigation">
+    <div class="public-brand">🧾 Smart Bill</div>
+    <div class="public-nav-actions">
+      <button class="public-login" onclick="showAuth('login')">Login</button>
+      <button class="public-start" onclick="showAuth('create')">Get Started</button>
+    </div>
+  </nav>
+  <main>
+    <section class="public-hero">
+      <div class="public-hero-inner">
+        <div class="public-eyebrow">Simple tools. Better business control.</div>
+        <h1>Manage your business with confidence.</h1>
+        <p>Smart Bill brings your everyday business work together. Create bills and quotations, keep customer records, track payments, manage products and inventory, and view important business information from one convenient dashboard.</p>
+        <div class="public-hero-actions">
+          <button class="public-cta public-start" onclick="showAuth('create')">Create Your Account</button>
+          <button class="public-cta public-learn" onclick="document.getElementById('smartbillFeatures').scrollIntoView({behavior:'smooth'})">Explore Features</button>
+        </div>
+      </div>
+    </section>
+    <section class="public-section" id="smartbillFeatures">
+      <h2>Everything you need to stay organised</h2>
+      <p class="public-lead">Keep key business activities in one place with practical tools designed to make routine management easier.</p>
+      <div class="public-features">
+        <article class="public-feature"><div class="public-feature-icon">🧾</div><h3>Billing & Quotations</h3><p>Create and manage customer bills and quotations, and keep your sales records organised.</p></article>
+        <article class="public-feature"><div class="public-feature-icon">👥</div><h3>Customer Management</h3><p>Maintain customer details and review customer-related business records when you need them.</p></article>
+        <article class="public-feature"><div class="public-feature-icon">📦</div><h3>Products & Inventory</h3><p>Keep product information and stock details together to help monitor your inventory.</p></article>
+        <article class="public-feature"><div class="public-feature-icon">💳</div><h3>Payment Tracking</h3><p>Record payments and follow outstanding amounts with a clearer view of collections.</p></article>
+        <article class="public-feature"><div class="public-feature-icon">📒</div><h3>Customer Ledger</h3><p>Review customer transactions and keep track of account activity in one workspace.</p></article>
+        <article class="public-feature"><div class="public-feature-icon">📊</div><h3>Business Dashboard</h3><p>See useful business summaries and access your main tools from a single dashboard.</p></article>
+      </div>
+    </section>
+    <section class="public-bottom">
+      <h2>Ready to organise your business?</h2>
+      <p>Open Smart Bill to sign in or create your business account.</p>
+      <button class="public-cta public-start" onclick="showAuth('create')">Get Started with Smart Bill</button>
+    </section>
+  </main>
+  <footer class="public-footer">© <span id="publicYear"></span> Smart Bill. Business management made simpler.</footer>
+</section>
 
 <!-- =========================
      AUTH SCREEN
 ========================= -->
 
-<section id="authScreen">
+<section id="authScreen" class="hidden">
 
     <div class="auth-business-art" aria-hidden="true"><span class="bar1"></span><span class="bar2"></span><span class="bar3"></span></div>
 
@@ -2312,6 +2383,15 @@ function loadDB(){
 /* =====================================================
    AUTH
 ===================================================== */
+
+function showAuth(mode){
+    document.getElementById("publicHome").classList.add("hidden");
+    document.getElementById("authScreen").classList.remove("hidden");
+    document.getElementById("app").classList.add("hidden");
+    if(mode === "create") showCreate();
+    else showLogin();
+    window.scrollTo(0,0);
+}
 
 function showCreate(){
 
