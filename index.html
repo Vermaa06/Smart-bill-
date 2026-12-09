@@ -1,0 +1,4912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Bill - Business Management</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+ :root{
+    --bg:#f4f7fb;
+    --surface:#ffffff;
+    --surface-2:#f8fafc;
+    --text:#172033;
+    --muted:#64748b;
+    --border:#e2e8f0;
+    --primary:#2563eb;
+    --primary-2:#7c3aed;
+    --shadow:0 8px 30px rgba(15,23,42,.07);
+}
+
+body{
+    font-family:Inter,Arial,Helvetica,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    transition:background .25s ease,color .25s ease;
+}
+
+body.dark{
+    --bg:#0b1120;
+    --surface:#111827;
+    --surface-2:#172033;
+    --text:#f8fafc;
+    --muted:#94a3b8;
+    --border:#263244;
+    --primary:#60a5fa;
+    --primary-2:#a78bfa;
+    --shadow:0 10px 35px rgba(0,0,0,.28);
+}
+
+body.dark .auth-box{background:#111827;color:#f8fafc}
+body.dark .secondary-btn{background:#263244;color:#f8fafc}
+body.dark .form-group input,
+body.dark .form-group select,
+body.dark .form-group textarea,
+body.dark .auth-box input,
+body.dark .auth-box select{
+    background:#0f172a;color:#f8fafc;border-color:#334155;
+}
+body.dark table{background:var(--surface);color:var(--text)}
+body.dark th{background:#172033}
+body.dark th,body.dark td{border-color:#263244}
+body.dark .calendar-day-name{background:#172033}
+body.dark .calendar-cell{background:#111827;border-color:#263244}
+body.dark .close{background:#263244;color:#fff}
+
+/* Modern dashboard */
+.dashboard-hero{
+    position:relative;overflow:hidden;padding:26px;border-radius:22px;margin-bottom:18px;
+    color:white;background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 48%,#7c3aed 100%);
+    box-shadow:0 16px 40px rgba(37,99,235,.22);
+}
+.dashboard-hero:after{
+    content:"";position:absolute;width:220px;height:220px;border-radius:50%;
+    background:rgba(255,255,255,.10);right:-70px;top:-90px;
+}
+.dashboard-hero h1{font-size:30px;margin-bottom:7px;position:relative;z-index:1}
+.dashboard-hero p{opacity:.88;position:relative;z-index:1}
+.dashboard-date{margin-top:10px;font-size:13px;opacity:.8;position:relative;z-index:1}
+.dashboard-kpi{position:relative;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}
+.dashboard-kpi:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(15,23,42,.12)}
+.kpi-icon{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--surface-2);margin-bottom:14px}
+.kpi-label{font-size:13px;color:var(--muted);font-weight:600}
+.dashboard-kpi .stat{font-size:29px;margin-top:5px}
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.quick-action{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:15px;border-radius:14px;text-align:left;font-weight:700;box-shadow:var(--shadow);transition:.2s}
+.quick-action:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:0 12px 28px rgba(37,99,235,.12)}
+.quick-action span{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:4px}
+.dashboard-section-title{font-size:17px;margin:20px 0 10px}
+.alert-panel{border-left:4px solid #f59e0b}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow);transition:background .25s ease,color .25s ease,border .25s ease}
+.muted{color:var(--muted)}
+
+
+button,input,select,textarea{
+    font:inherit;
+}
+
+button{
+    cursor:pointer;
+}
+
+.hidden{
+    display:none!important;
+}
+
+/* =========================
+   AUTH
+========================= */
+
+#authScreen{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,#111827,#2563eb);
+    padding:20px;
+}
+
+.auth-box{
+    width:100%;
+    max-width:430px;
+    background:white;
+    padding:30px;
+    border-radius:18px;
+    box-shadow:0 20px 60px rgba(0,0,0,.25);
+}
+
+.logo{
+    text-align:center;
+    font-size:30px;
+    font-weight:bold;
+    color:#2563eb;
+    margin-bottom:8px;
+}
+
+.auth-sub{
+    text-align:center;
+    color:#666;
+    margin-bottom:25px;
+}
+
+.auth-box input,
+.auth-box select{
+    width:100%;
+    padding:13px;
+    border:1px solid #ddd;
+    border-radius:10px;
+    margin-bottom:12px;
+}
+
+.primary-btn{
+    background:#2563eb;
+    color:white;
+    border:0;
+    padding:12px 18px;
+    border-radius:9px;
+    font-weight:bold;
+}
+
+.primary-btn:hover{
+    background:#1d4ed8;
+}
+
+.secondary-btn{
+    background:#e5e7eb;
+    color:#111;
+    border:0;
+    padding:11px 16px;
+    border-radius:9px;
+}
+
+.danger-btn{
+    background:#dc2626;
+    color:white;
+    border:0;
+    padding:11px 16px;
+    border-radius:9px;
+}
+
+.success-btn{
+    background:#16a34a;
+    color:white;
+    border:0;
+    padding:11px 16px;
+    border-radius:9px;
+}
+
+/* =========================
+   APP
+========================= */
+
+#app{
+    min-height:100vh;
+}
+
+.topbar{
+    height:65px;
+    background:#111827;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 20px;
+    position:sticky;
+    top:0;
+    z-index:100;
+}
+
+.top-title{
+    font-size:21px;
+    font-weight:bold;
+}
+
+.top-actions{
+    display:flex;
+    gap:8px;
+    align-items:center;
+}
+
+.top-actions button{
+    border:0;
+    background:#374151;
+    color:white;
+    padding:9px 12px;
+    border-radius:8px;
+}
+
+.layout{
+    display:flex;
+    min-height:calc(100vh - 65px);
+}
+
+.sidebar{
+    width:240px;
+    background:#1f2937;
+    color:white;
+    padding:15px 10px;
+    flex-shrink:0;
+}
+
+.nav-btn{
+    width:100%;
+    text-align:left;
+    background:transparent;
+    color:#d1d5db;
+    border:0;
+    padding:12px 14px;
+    margin-bottom:4px;
+    border-radius:8px;
+}
+
+.nav-btn:hover,
+.nav-btn.active{
+    background:#374151;
+    color:white;
+}
+
+.main{
+    flex:1;
+    padding:20px;
+    overflow-x:auto;
+}
+
+.page{
+    display:none;
+}
+
+.page.active{
+    display:block;
+}
+
+.page-title{
+    font-size:27px;
+    margin-bottom:18px;
+}
+
+.grid{
+    display:grid;
+    gap:15px;
+}
+
+.grid-2{
+    grid-template-columns:repeat(2,1fr);
+}
+
+.grid-3{
+    grid-template-columns:repeat(3,1fr);
+}
+
+.grid-4{
+    grid-template-columns:repeat(4,1fr);
+}
+
+.card{
+    background:white;
+    border-radius:14px;
+    padding:18px;
+    box-shadow:0 3px 15px rgba(0,0,0,.06);
+}
+
+.stat{
+    font-size:27px;
+    font-weight:bold;
+    margin-top:7px;
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+}
+
+.form-group{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+.form-group.full{
+    grid-column:1/-1;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea{
+    padding:11px;
+    border:1px solid #d1d5db;
+    border-radius:8px;
+}
+
+.actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:15px;
+}
+
+/* =========================
+   TABLE
+========================= */
+
+.table-wrap{
+    overflow:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:var(--surface);
+}
+
+th,td{
+    padding:11px;
+    border-bottom:1px solid #e5e7eb;
+    text-align:left;
+}
+
+th{
+    background:#f3f4f6;
+}
+
+.badge{
+    display:inline-block;
+    padding:4px 8px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:bold;
+}
+
+.badge.green{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.badge.red{
+    background:#fee2e2;
+    color:#991b1b;
+}
+
+.badge.yellow{
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.badge.blue{
+    background:#dbeafe;
+    color:#1e40af;
+}
+
+/* =========================
+   CALENDAR
+========================= */
+
+.calendar-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px;
+}
+
+.calendar-grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:4px;
+}
+
+.calendar-day-name{
+    padding:10px;
+    background:#e5e7eb;
+    text-align:center;
+    font-weight:bold;
+}
+
+.calendar-cell{
+    min-height:105px;
+    background:white;
+    border:1px solid #e5e7eb;
+    padding:7px;
+}
+
+.calendar-date{
+    font-weight:bold;
+    margin-bottom:5px;
+}
+
+.calendar-event{
+    font-size:11px;
+    padding:4px;
+    border-radius:5px;
+    margin-top:3px;
+    background:#dbeafe;
+    color:#1e40af;
+    overflow:hidden;
+}
+
+/* =========================
+   AI
+========================= */
+
+.ai-box{
+    background:#111827;
+    color:white;
+    border-radius:15px;
+    padding:18px;
+}
+
+.ai-messages{
+    height:350px;
+    overflow:auto;
+    background:#0b1220;
+    padding:15px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.ai-message{
+    padding:10px;
+    margin-bottom:8px;
+    border-radius:9px;
+    max-width:85%;
+}
+
+.ai-user{
+    background:#2563eb;
+    margin-left:auto;
+}
+
+.ai-bot{
+    background:#374151;
+}
+
+.ai-input{
+    display:flex;
+    gap:8px;
+}
+
+.ai-input input{
+    flex:1;
+    padding:12px;
+    border-radius:8px;
+    border:0;
+}
+
+/* =========================
+   MODAL
+========================= */
+
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.55);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:500;
+}
+
+.modal-box{
+    background:white;
+    max-width:600px;
+    width:100%;
+    max-height:90vh;
+    overflow:auto;
+    padding:22px;
+    border-radius:15px;
+}
+
+.close{
+    float:right;
+    border:0;
+    background:#eee;
+    width:32px;
+    height:32px;
+    border-radius:50%;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width:900px){
+    .sidebar{
+        width:190px;
+    }
+
+    .grid-4{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .grid-3{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:650px){
+    .quick-actions{grid-template-columns:1fr 1fr}
+    .dashboard-hero h1{font-size:24px}
+    .sidebar{
+        display:none;
+    }
+
+    .main{
+        padding:12px;
+    }
+
+    .grid-2,
+    .grid-3,
+    .grid-4,
+    .form-grid{
+        grid-template-columns:1fr;
+    }
+
+    .calendar-cell{
+        min-height:75px;
+    }
+
+    .calendar-event{
+        font-size:9px;
+    }
+    .quick-actions{grid-template-columns:1fr}
+}
+
+/* ===== PREMIUM BUSINESS DASHBOARD ===== */
+.main{background:radial-gradient(circle at 85% 5%,rgba(37,99,235,.07),transparent 28%),var(--bg)}
+.dashboard-shell{max-width:1500px;margin:0 auto}
+.dashboard-hero.premium{min-height:190px;padding:30px 34px;border-radius:26px;background:linear-gradient(125deg,#0f172a 0%,#172554 48%,#312e81 100%);box-shadow:0 22px 55px rgba(15,23,42,.20);display:flex;align-items:center;justify-content:space-between;gap:25px;position:relative;overflow:hidden}
+.dashboard-hero.premium:before{content:"";position:absolute;width:420px;height:420px;border:1px solid rgba(255,255,255,.10);border-radius:50%;right:-150px;top:-190px;box-shadow:0 0 0 45px rgba(255,255,255,.025),0 0 0 90px rgba(255,255,255,.018)}
+.dashboard-hero.premium:after{content:"";position:absolute;width:170px;height:170px;background:linear-gradient(135deg,rgba(96,165,250,.28),rgba(167,139,250,.05));filter:blur(2px);border-radius:50%;right:170px;bottom:-95px}
+.hero-copy{position:relative;z-index:2}.hero-eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#93c5fd;font-weight:800;margin-bottom:10px}.hero-copy h1{font-size:34px;line-height:1.15;margin-bottom:9px}.hero-copy p{color:#cbd5e1;max-width:650px}.hero-date{margin-top:15px;color:#94a3b8;font-size:13px}
+.hero-status{position:relative;z-index:2;min-width:190px;padding:18px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.07);backdrop-filter:blur(12px);border-radius:18px}.hero-status-label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#94a3b8}.hero-status strong{display:block;font-size:23px;margin-top:6px;color:#fff}.hero-status span{display:block;color:#86efac;font-size:12px;margin-top:6px}
+.dashboard-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-top:18px}.business-kpi{padding:19px;border-radius:19px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);position:relative;overflow:hidden;transition:.22s}.business-kpi:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(15,23,42,.13)}.business-kpi:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-40px;bottom:-45px;background:rgba(37,99,235,.06)}.kpi-top{display:flex;align-items:center;justify-content:space-between}.kpi-icon.modern{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#eff6ff,#eef2ff);color:#2563eb}.kpi-icon.modern svg{width:21px;height:21px}.kpi-caption{font-size:12px;color:var(--muted);font-weight:700;margin-top:14px}.business-kpi .stat{font-size:27px;margin-top:5px}.kpi-foot{font-size:11px;color:var(--muted);margin-top:7px}.dashboard-grid{display:grid;grid-template-columns:1.55fr .9fr;gap:16px;margin-top:18px}.dashboard-panel{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:var(--shadow)}.panel-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.panel-heading h3{font-size:16px}.panel-heading span{font-size:11px;color:var(--muted)}.overview-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.mini-stat{padding:15px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border)}.mini-stat .mini-icon{font-size:17px;margin-bottom:9px}.mini-stat b{display:block;font-size:21px}.mini-stat small{color:var(--muted);font-size:11px}.action-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.business-action{border:1px solid var(--border);background:var(--surface-2);color:var(--text);padding:14px;border-radius:14px;text-align:left;transition:.2s}.business-action:hover{border-color:var(--primary);transform:translateY(-2px);background:var(--surface)}.business-action b{display:block;font-size:13px}.business-action span{display:block;color:var(--muted);font-size:11px;margin-top:4px}.alert-modern{margin-top:16px;border-radius:18px;border:1px solid #fbbf24;background:linear-gradient(90deg,rgba(245,158,11,.10),transparent);padding:18px}.alert-modern .panel-heading{margin-bottom:8px}.dark .business-kpi:after{background:rgba(96,165,250,.06)}.dark .kpi-icon.modern{background:linear-gradient(135deg,#172554,#1e1b4b);color:#93c5fd}
+@media(max-width:1050px){.dashboard-kpis{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr}.overview-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.dashboard-hero.premium{padding:23px;align-items:flex-start}.hero-status{display:none}.hero-copy h1{font-size:27px}.dashboard-kpis{grid-template-columns:1fr}.overview-grid,.action-grid{grid-template-columns:1fr 1fr}}
+
+</style>
+
+<style id="smartbill-login-enhancements">
+.password-wrap{position:relative;display:flex;align-items:center}
+.password-wrap input{padding-right:52px!important;width:100%}
+.password-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;cursor:pointer;font-size:18px;padding:6px;border-radius:8px;z-index:2}
+.password-toggle:hover{background:rgba(127,127,127,.14)}
+.login-business-name{display:block;width:100%;box-sizing:border-box}
+</style>
+
+
+<style id="smartbill-modern-ui-v2">
+/* ===== Modern business login ===== */
+#authScreen{
+  position:relative;overflow:hidden;isolation:isolate;min-height:100vh;
+  background:
+    radial-gradient(circle at 15% 20%,rgba(37,99,235,.28),transparent 32%),
+    radial-gradient(circle at 85% 75%,rgba(124,58,237,.25),transparent 34%),
+    linear-gradient(135deg,#07111f 0%,#0b1730 48%,#111827 100%);
+}
+#authScreen::before{
+  content:"";position:absolute;inset:-20%;z-index:-2;opacity:.20;
+  background-image:
+    linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);
+  background-size:55px 55px;transform:rotate(-8deg) scale(1.1);
+}
+#authScreen::after{
+  content:"";position:absolute;z-index:-1;left:-8%;right:-8%;bottom:-16%;height:45%;
+  background:linear-gradient(180deg,transparent,rgba(37,99,235,.12));
+  filter:blur(12px);
+}
+.auth-business-art{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.auth-business-art span{position:absolute;display:block;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.035);backdrop-filter:blur(3px);border-radius:18px;box-shadow:0 20px 70px rgba(0,0,0,.16)}
+.auth-business-art .bar1{width:300px;height:150px;right:5%;top:12%;transform:rotate(-8deg)}
+.auth-business-art .bar2{width:240px;height:120px;left:4%;bottom:12%;transform:rotate(7deg)}
+.auth-business-art .bar3{width:150px;height:150px;right:14%;bottom:7%;border-radius:50%}
+.auth-box{
+  position:relative;overflow:hidden;max-width:450px;padding:34px;
+  border:1px solid rgba(255,255,255,.16)!important;
+  background:rgba(255,255,255,.94)!important;backdrop-filter:blur(22px);
+  border-radius:26px!important;box-shadow:0 30px 100px rgba(0,0,0,.42)!important;
+}
+.auth-box::before{content:"";position:absolute;width:180px;height:180px;right:-90px;top:-90px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);opacity:.13}
+.auth-box .logo{font-size:31px;letter-spacing:-.8px;color:#0f172a;margin-bottom:7px}
+.auth-box .auth-sub{color:#64748b;font-size:14px}
+.auth-box input,.auth-box select{height:48px;padding:0 14px!important;border-radius:13px!important;border:1px solid #dbe3ef!important;background:#f8fafc!important;transition:.2s}
+.auth-box input:focus,.auth-box select:focus{outline:none;border-color:#3b82f6!important;box-shadow:0 0 0 4px rgba(59,130,246,.12)}
+.auth-box .primary-btn{height:48px;border-radius:13px;box-shadow:0 10px 22px rgba(37,99,235,.25);transition:.2s}
+.auth-box .primary-btn:hover{transform:translateY(-1px);box-shadow:0 14px 28px rgba(37,99,235,.32)}
+body.dark .auth-box{background:rgba(15,23,42,.94)!important;border-color:rgba(148,163,184,.18)!important}
+body.dark .auth-box .logo{color:#f8fafc}
+body.dark .auth-box .auth-sub{color:#94a3b8}
+body.dark .auth-box input,body.dark .auth-box select{background:#0b1220!important;border-color:#334155!important;color:#f8fafc!important}
+
+/* ===== Modern password visibility button ===== */
+.password-wrap{position:relative!important;display:block!important}
+.password-toggle{
+  position:absolute!important;right:9px!important;top:9px!important;width:32px;height:30px;
+  display:flex;align-items:center;justify-content:center;border:0!important;border-radius:9px!important;
+  background:transparent!important;color:#64748b!important;font-size:0!important;padding:0!important;transition:.18s;z-index:3
+}
+.password-toggle:hover{background:#e8eef8!important;color:#2563eb!important;transform:none!important}
+.password-toggle svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.dark .password-toggle{color:#94a3b8!important}
+body.dark .password-toggle:hover{background:#1e293b!important;color:#60a5fa!important}
+
+/* ===== Dashboard premium styling ===== */
+.topbar{height:70px!important;background:rgba(15,23,42,.94)!important;backdrop-filter:blur(16px);box-shadow:0 8px 30px rgba(0,0,0,.12);border-bottom:1px solid rgba(255,255,255,.07)}
+.top-title{letter-spacing:-.4px}
+.top-actions button{border:1px solid rgba(255,255,255,.09)!important;background:rgba(255,255,255,.08)!important;border-radius:11px!important;transition:.2s}
+.top-actions button:hover{background:rgba(255,255,255,.15)!important;transform:translateY(-1px)}
+.dashboard-hero{
+  padding:30px!important;border-radius:24px!important;
+  background:linear-gradient(135deg,#0f3d91 0%,#2563eb 45%,#6d28d9 100%)!important;
+  box-shadow:0 22px 55px rgba(37,99,235,.25)!important;
+}
+.dashboard-hero::before{content:"";position:absolute;width:420px;height:420px;right:-150px;bottom:-270px;border:1px solid rgba(255,255,255,.16);border-radius:50%;box-shadow:0 0 0 35px rgba(255,255,255,.035),0 0 0 75px rgba(255,255,255,.025)}
+.dashboard-hero::after{width:180px;height:180px;right:12%;top:-100px;background:rgba(255,255,255,.08)}
+.dashboard-hero h1{font-size:32px!important;letter-spacing:-1px}
+.card.dashboard-kpi{border-radius:20px!important;padding:21px!important;background:var(--surface)!important;border:1px solid var(--border)!important;box-shadow:0 8px 28px rgba(15,23,42,.06)!important}
+body.dark .card.dashboard-kpi{box-shadow:0 12px 32px rgba(0,0,0,.22)!important}
+.kpi-icon{width:46px!important;height:46px!important;border-radius:14px!important;box-shadow:inset 0 0 0 1px var(--border)}
+.dashboard-kpi .stat{font-size:30px!important;font-weight:800;letter-spacing:-.6px}
+.quick-action{border-radius:16px!important;padding:17px!important}
+.sidebar{box-shadow:8px 0 30px rgba(15,23,42,.06)}
+body.dark .sidebar{box-shadow:8px 0 30px rgba(0,0,0,.22)}
+@media(max-width:700px){.auth-box{max-width:94%;padding:26px}.auth-business-art{display:none}.dashboard-hero h1{font-size:26px!important}}
+</style>
+
+
+<style id="smartbill-premium-pages-v3">
+/* =========================================================
+   SMART BILL — PREMIUM BUSINESS UI V3
+   Visual-only enhancement: keeps existing IDs, JS and features.
+========================================================= */
+:root{
+  --sb-bg:#f3f6fb;
+  --sb-surface:#ffffff;
+  --sb-surface-soft:#f8faff;
+  --sb-text:#172033;
+  --sb-muted:#64748b;
+  --sb-border:#e5eaf2;
+  --sb-primary:#2563eb;
+  --sb-primary-dark:#1746b0;
+  --sb-accent:#7c3aed;
+  --sb-shadow:0 10px 35px rgba(15,23,42,.07);
+  --sb-radius:20px;
+}
+body{background:var(--sb-bg);color:var(--sb-text)}
+body.dark{
+  --sb-bg:#070d19;--sb-surface:#0f1726;--sb-surface-soft:#131d2e;
+  --sb-text:#f8fafc;--sb-muted:#9aa9bd;--sb-border:#243146;
+  --sb-shadow:0 14px 40px rgba(0,0,0,.28)
+}
+
+/* App shell */
+.layout{background:var(--sb-bg)!important}
+.main{padding:26px!important;background:
+  radial-gradient(circle at 95% 0%,rgba(37,99,235,.055),transparent 24%),
+  var(--sb-bg)!important}
+
+/* Sidebar */
+.sidebar{
+  width:258px!important;padding:18px 12px!important;
+  background:linear-gradient(180deg,#101a2b 0%,#172337 52%,#111b2c 100%)!important;
+  border-right:1px solid rgba(255,255,255,.06);position:sticky;top:70px;height:calc(100vh - 70px);
+  overflow-y:auto;scrollbar-width:thin;z-index:20
+}
+.sidebar:before{content:"BUSINESS WORKSPACE";display:block;color:#7f91ad;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:4px 12px 12px}
+.nav-btn{
+  display:flex!important;align-items:center;gap:10px;width:100%!important;
+  color:#cbd5e1!important;border:1px solid transparent!important;
+  padding:12px 14px!important;margin:3px 0!important;border-radius:13px!important;
+  font-weight:700!important;transition:transform .18s,background .18s,border .18s,box-shadow .18s!important
+}
+.nav-btn:hover{background:rgba(255,255,255,.075)!important;border-color:rgba(255,255,255,.07)!important;transform:translateX(3px)}
+.nav-btn.active{
+  color:#fff!important;background:linear-gradient(90deg,rgba(37,99,235,.95),rgba(99,102,241,.82))!important;
+  border-color:rgba(147,197,253,.22)!important;box-shadow:0 8px 22px rgba(37,99,235,.25)!important
+}
+
+/* Top bar */
+.topbar{padding:0 24px!important}
+.top-title{font-size:22px!important;font-weight:850!important}
+.top-actions{gap:10px!important}
+.top-actions button{min-height:40px!important;padding:9px 13px!important}
+
+/* Page headings */
+.page-title{
+  display:flex;align-items:center;gap:10px;font-size:28px!important;font-weight:850!important;
+  letter-spacing:-.7px;margin-bottom:20px!important;color:var(--sb-text)!important
+}
+.page-title:after{content:"";height:4px;width:42px;border-radius:99px;background:linear-gradient(90deg,var(--sb-primary),var(--sb-accent));display:inline-block;margin-left:2px}
+
+/* Cards / panels on EVERY page */
+.card,.panel,.ai-box{
+  background:var(--sb-surface)!important;color:var(--sb-text)!important;
+  border:1px solid var(--sb-border)!important;border-radius:var(--sb-radius)!important;
+  box-shadow:var(--sb-shadow)!important
+}
+.card{padding:22px!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.card:hover{box-shadow:0 16px 40px rgba(15,23,42,.10)!important}
+body.dark .card:hover{box-shadow:0 18px 45px rgba(0,0,0,.25)!important}
+.card h2,.card h3{color:var(--sb-text)!important}
+.card p,.muted{color:var(--sb-muted)!important}
+
+/* Form areas — fixes low-contrast labels seen in the screenshot */
+.form-group label{color:var(--sb-text)!important;font-size:12px!important;font-weight:800!important;letter-spacing:.15px}
+.form-group input,.form-group select,.form-group textarea{
+  width:100%;min-height:46px!important;padding:12px 14px!important;
+  background:var(--sb-surface-soft)!important;color:var(--sb-text)!important;
+  border:1px solid var(--sb-border)!important;border-radius:12px!important;
+  outline:none!important;transition:.18s!important
+}
+.form-group textarea{min-height:100px!important;resize:vertical}
+.form-group input::placeholder,.form-group textarea::placeholder{color:#94a3b8!important}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{
+  border-color:#5b8def!important;box-shadow:0 0 0 4px rgba(37,99,235,.10)!important;background:var(--sb-surface)!important
+}
+body.dark .form-group input,body.dark .form-group select,body.dark .form-group textarea{background:#0b1423!important;color:#f8fafc!important;border-color:#2b3a52!important}
+
+/* Inputs that aren't inside form-group */
+input:not(.password-toggle),select,textarea{
+  color:var(--sb-text)
+}
+body.dark input:not(.password-toggle),body.dark select,body.dark textarea{color:#f8fafc}
+
+/* Buttons */
+.primary-btn,.success-btn,.danger-btn,.secondary-btn{
+  border-radius:12px!important;font-weight:800!important;transition:transform .16s,box-shadow .16s,filter .16s!important
+}
+.primary-btn{background:linear-gradient(135deg,#2563eb,#4f46e5)!important;box-shadow:0 8px 20px rgba(37,99,235,.20)!important}
+.primary-btn:hover,.success-btn:hover,.danger-btn:hover,.secondary-btn:hover{transform:translateY(-2px)!important;filter:brightness(1.04)}
+
+/* Tables */
+.table-wrap{border:1px solid var(--sb-border);border-radius:16px;overflow:auto;background:var(--sb-surface)}
+table{min-width:680px!important;background:var(--sb-surface)!important;color:var(--sb-text)!important}
+th{padding:14px!important;background:#eef3fb!important;color:#334155!important;font-size:12px!important;text-transform:uppercase;letter-spacing:.45px;border-bottom:1px solid var(--sb-border)!important}
+td{padding:14px!important;border-bottom:1px solid var(--sb-border)!important;color:var(--sb-text)!important}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(37,99,235,.045)!important}
+body.dark th{background:#172337!important;color:#cbd5e1!important}
+body.dark td{border-color:#243146!important}
+
+/* Badges */
+.badge{padding:6px 10px!important;border-radius:999px!important;font-size:11px!important;letter-spacing:.2px}
+
+/* Calendar */
+.calendar-grid{gap:6px!important}
+.calendar-day-name{border-radius:10px;background:#eaf0fa!important;color:#475569!important;padding:11px!important}
+.calendar-cell{border:1px solid var(--sb-border)!important;border-radius:12px;background:var(--sb-surface)!important;min-height:115px!important;transition:.18s}
+.calendar-cell:hover{border-color:#8fb1f5!important;transform:translateY(-1px)}
+body.dark .calendar-day-name{background:#172337!important;color:#cbd5e1!important}
+
+/* AI page */
+.ai-box{padding:20px!important;background:linear-gradient(180deg,#111b2d,#0b1322)!important;color:#fff!important;border:1px solid #263752!important}
+.ai-messages{background:#070d18!important;border:1px solid #243146!important;border-radius:16px!important}
+.ai-input input{background:#111c2e!important;color:#fff!important;border:1px solid #30425d!important;border-radius:12px!important}
+
+/* Dashboard */
+.dashboard-hero{margin-bottom:22px!important}
+.dashboard-kpi{min-height:150px!important}
+.dashboard-kpi .stat{color:var(--sb-text)!important}
+.quick-actions{gap:14px!important}
+.quick-action{background:var(--sb-surface)!important;color:var(--sb-text)!important;border:1px solid var(--sb-border)!important;box-shadow:var(--sb-shadow)!important}
+
+/* Section spacing */
+.page > .card,.page > .grid,.page > .table-wrap,.page > .ai-box{margin-bottom:18px}
+.actions{gap:10px!important}
+
+/* Scrollbar */
+*{scrollbar-color:#9aa9bd transparent;scrollbar-width:thin}
+
+/* Mobile */
+@media(max-width:900px){
+  .sidebar{width:215px!important}
+  .main{padding:18px!important}
+  .grid-4{grid-template-columns:repeat(2,1fr)!important}
+}
+@media(max-width:650px){
+  .layout{display:block!important}
+  .sidebar{position:relative;top:0;width:100%!important;height:auto;max-height:270px}
+  .sidebar:before{display:none}
+  .main{padding:14px!important}
+  .grid-2,.grid-3,.grid-4,.form-grid{grid-template-columns:1fr!important}
+  .page-title{font-size:23px!important}
+  .topbar{padding:0 12px!important}
+  .top-title{font-size:18px!important}
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- =========================
+     AUTH SCREEN
+========================= -->
+
+<section id="authScreen">
+
+    <div class="auth-business-art" aria-hidden="true"><span class="bar1"></span><span class="bar2"></span><span class="bar3"></span></div>
+
+    <div class="auth-box">
+
+        <div class="logo">🧾 Smart Bill</div>
+
+        <div class="auth-sub">
+            Business Management System
+        </div>
+
+        <div id="loginArea">
+
+            <input
+                id="loginBusiness"
+                placeholder="Business Name"
+            >
+
+            <span class="password-wrap"><input
+                id="loginPassword"
+                type="password"
+                placeholder="Password"
+            ><button type="button" class="password-toggle" onclick="sbTogglePassword('loginPassword',this)" aria-label="Show password" title="Show password">👁️</button></span>
+
+            <button
+                class="primary-btn"
+                style="width:100%"
+                onclick="login()"
+            >
+                Login
+            </button>
+
+            <p
+                style="text-align:center;margin-top:15px"
+                class="muted"
+            >
+                New business?
+                <button
+                    style="border:0;background:none;color:#2563eb"
+                    onclick="showCreate()"
+                >
+                    Create Account
+                </button>
+            </p>
+
+        </div>
+
+        <div id="createArea" class="hidden">
+
+            <input
+                id="createBusiness"
+                placeholder="Business Name"
+            >
+
+            <span class="password-wrap"><input
+                id="createPassword"
+                type="password"
+                placeholder="Password"
+            ><button type="button" class="password-toggle" onclick="sbTogglePassword('createPassword',this)" aria-label="Show password" title="Show password">👁️</button></span>
+
+            <span class="password-wrap"><input
+                id="createPassword2"
+                type="password"
+                placeholder="Confirm Password"
+            ><button type="button" class="password-toggle" onclick="sbTogglePassword('createPassword2',this)" aria-label="Show password" title="Show password">👁️</button></span>
+
+            <select id="createCurrency">
+                <option value="₹">₹ INR</option>
+                <option value="$">$ USD</option>
+                <option value="€">€ EUR</option>
+                <option value="£">£ GBP</option>
+                <option value="AED">AED</option>
+                <option value="C$">CAD</option>
+                <option value="A$">AUD</option>
+                <option value="S$">SGD</option>
+                <option value="¥">JPY</option>
+                <option value="¥">CNY</option>
+            </select>
+
+            <button
+                class="primary-btn"
+                style="width:100%"
+                onclick="createAccount()"
+            >
+                Create Account
+            </button>
+
+            <p
+                style="text-align:center;margin-top:15px"
+            >
+                <button
+                    style="border:0;background:none;color:#2563eb"
+                    onclick="showLogin()"
+                >
+                    Back to Login
+                </button>
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================
+     APP
+========================= -->
+
+<section id="app" class="hidden">
+
+    <header class="topbar">
+
+        <div class="top-title">
+            🧾 Smart Bill
+        </div>
+
+        <div class="top-actions">
+
+            <span id="businessDisplay"></span>
+
+            <button onclick="openPage('calendarPage')" title="Due-Date Calendar">
+                📅
+            </button>
+
+            <button id="themeToggle" onclick="toggleDarkMode()" title="Toggle dark mode">
+                🌙 Dark
+            </button>
+
+            <button onclick="logout()">
+                Logout
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <div class="layout">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <button class="nav-btn active" onclick="openPage('dashboardPage',this)">
+                🏠 Dashboard
+            </button>
+
+            <button class="nav-btn" onclick="openPage('billsPage',this)">
+                🧾 Bills
+            </button>
+
+            <button class="nav-btn" onclick="openPage('customersPage',this)">
+                👥 Customers
+            </button>
+
+            <button class="nav-btn" onclick="openPage('productsPage',this)">
+                📦 Products / Inventory
+            </button>
+
+            <button class="nav-btn" onclick="openPage('paymentsPage',this)">
+                💳 Payments
+            </button>
+
+            <button class="nav-btn" onclick="openPage('ledgerPage',this)">
+                📒 Customer Ledger
+            </button>
+
+            <button class="nav-btn" onclick="openPage('suppliersPage',this)">
+                🏢 Suppliers
+            </button>
+
+            <button class="nav-btn" onclick="openPage('purchasePage',this)">
+                🛒 Purchase Bills
+            </button>
+
+            <button class="nav-btn" onclick="openPage('quotationPage',this)">
+                📝 Quotations
+            </button>
+
+            <button class="nav-btn" onclick="openPage('expensesPage',this)">
+                💰 Expenses
+            </button>
+
+            <button class="nav-btn" onclick="openPage('profitPage',this)">
+                📈 Profit Analytics
+            </button>
+
+            <button class="nav-btn" onclick="openPage('gstPage',this)">
+                🧮 GST / Tax
+            </button>
+
+            <button class="nav-btn" onclick="openPage('discountPage',this)">
+                🏷️ Discounts
+            </button>
+
+            <button class="nav-btn" onclick="openPage('remindersPage',this)">
+                🔔 Reminders
+            </button>
+
+            <button class="nav-btn" onclick="openPage('calendarPage',this)">
+                📅 Due-Date Calendar
+            </button>
+
+            <button class="nav-btn" onclick="openPage('recurringPage',this)">
+                🔄 Recurring Invoices
+            </button>
+
+            <button class="nav-btn" onclick="openPage('backupPage',this)">
+                💾 Backup & Restore
+            </button>
+
+            <button class="nav-btn" onclick="openPage('aiPage',this)">
+                🤖 Smart Bill AI
+            </button>
+
+            <button class="nav-btn" onclick="openPage('feedbackPage',this)">
+                ⭐ Feedback
+            </button>
+
+        </aside>
+
+
+        <!-- MAIN -->
+
+        <main class="main">
+
+            <!-- ================= DASHBOARD ================= -->
+
+            <section id="dashboardPage" class="page active">
+<div class="dashboard-shell">
+  <div class="dashboard-hero premium">
+    <div class="hero-copy">
+      <div class="hero-eyebrow">Business Command Center</div>
+      <h1>Good to see you, <span id="dashboardBusinessName">Business Owner</span>.</h1>
+      <p>Monitor sales, cash flow, customers and profitability from one professional workspace.</p>
+      <div id="dashboardDate" class="hero-date"></div>
+    </div>
+    <div class="hero-status"><div class="hero-status-label">Business Status</div><strong>Operational</strong><span>● Everything is ready</span></div>
+  </div>
+
+  <div class="dashboard-kpis">
+    <div class="business-kpi"><div class="kpi-top"><div class="kpi-icon modern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-9"/><path d="M14 6h7v7"/></svg></div></div><div class="kpi-caption">TOTAL SALES</div><div id="statSales" class="stat">₹0</div><div class="kpi-foot">Revenue generated</div></div>
+    <div class="business-kpi"><div class="kpi-top"><div class="kpi-icon modern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M3 4h2l2.5 11h10L21 7H6"/></svg></div></div><div class="kpi-caption">PURCHASES</div><div id="statPurchases" class="stat">₹0</div><div class="kpi-foot">Business purchases</div></div>
+    <div class="business-kpi"><div class="kpi-top"><div class="kpi-icon modern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h17"/><path d="M7 15l4-4 3 2 5-7"/></svg></div></div><div class="kpi-caption">NET PROFIT</div><div id="statProfit" class="stat">₹0</div><div class="kpi-foot">After purchases & expenses</div></div>
+    <div class="business-kpi"><div class="kpi-top"><div class="kpi-icon modern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></div></div><div class="kpi-caption">EXPENSES</div><div id="statExpenses" class="stat">₹0</div><div class="kpi-foot">Operating expenses</div></div>
+  </div>
+
+  <div class="dashboard-grid">
+    <div class="dashboard-panel">
+      <div class="panel-heading"><h3>Business Overview</h3><span>Live summary</span></div>
+      <div class="overview-grid">
+        <div class="mini-stat"><div class="mini-icon">🧾</div><b id="statBills">0</b><small>Invoices</small></div>
+        <div class="mini-stat"><div class="mini-icon">👥</div><b id="statCustomers">0</b><small>Customers</small></div>
+        <div class="mini-stat"><div class="mini-icon">📦</div><b id="statProducts">0</b><small>Products</small></div>
+        <div class="mini-stat"><div class="mini-icon">⏳</div><b id="statOutstanding">₹0</b><small>Outstanding</small></div>
+      </div>
+    </div>
+    <div class="dashboard-panel">
+      <div class="panel-heading"><h3>Quick Actions</h3><span>Work faster</span></div>
+      <div class="action-grid">
+        <button class="business-action" onclick="openPage('billsPage')"><b>＋ Create Invoice</b><span>Generate a customer bill</span></button>
+        <button class="business-action" onclick="openPage('customersPage')"><b>＋ Add Customer</b><span>Save customer details</span></button>
+        <button class="business-action" onclick="openPage('expensesPage')"><b>＋ Add Expense</b><span>Track business spending</span></button>
+        <button class="business-action" onclick="openPage('calendarPage')"><b>◷ View Calendar</b><span>Check due dates</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert-modern">
+    <div class="panel-heading"><h3>Business Alerts</h3><span>Needs your attention</span></div>
+    <div id="dashboardAlerts"><p class="muted">No major alerts.</p></div>
+  </div>
+</div>
+</section>
+
+
+            <!-- ================= BILLS ================= -->
+
+            <section id="billsPage" class="page">
+
+                <h1 class="page-title">🧾 Bills & Invoices</h1>
+
+                <div class="card">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Customer</label>
+                            <input id="billCustomer" placeholder="Customer name">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Product / Service</label>
+                            <input id="billProduct" placeholder="Product">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input id="billQty" type="number" value="1">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Price Per Item</label>
+                            <input id="billPrice" type="number" value="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Discount %</label>
+                            <input id="billDiscount" type="number" value="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label>GST %</label>
+                            <input id="billGST" type="number" value="18">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Due Date</label>
+                            <input id="billDueDate" type="date">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Payment Status</label>
+                            <select id="billStatus">
+                                <option value="Unpaid">Unpaid</option>
+                                <option value="Partial">Partially Paid</option>
+                                <option value="Paid">Paid</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="actions">
+
+                        <button
+                            class="primary-btn"
+                            onclick="addBill()"
+                        >
+                            ➕ Create Invoice
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <br>
+
+                <div class="card">
+
+                    <h3>Invoice History</h3>
+
+                    <div class="table-wrap">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Invoice</th>
+                                    <th>Customer</th>
+                                    <th>Product</th>
+                                    <th>Total</th>
+                                    <th>Due</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="billsTable"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= CUSTOMERS ================= -->
+
+            <section id="customersPage" class="page">
+
+                <h1 class="page-title">👥 Customers</h1>
+
+                <div class="card">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input id="customerName">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input id="customerPhone">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input id="customerEmail">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Opening Balance</label>
+                            <input id="customerBalance" type="number" value="0">
+                        </div>
+
+                    </div>
+
+                    <button
+                        class="primary-btn"
+                        onclick="addCustomer()"
+                        style="margin-top:15px"
+                    >
+                        Add Customer
+                    </button>
+
+                </div>
+
+                <br>
+
+                <div class="card table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Balance</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="customersTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= PRODUCTS ================= -->
+
+            <section id="productsPage" class="page">
+
+                <h1 class="page-title">📦 Products & Inventory</h1>
+
+                <div class="card">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Product Name</label>
+                            <input id="productName">
+                        </div>
+
+                        <div class="form-group">
+                            <label>SKU</label>
+                            <input id="productSKU">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Purchase Price</label>
+                            <input id="productBuy" type="number">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Selling Price</label>
+                            <input id="productSell" type="number">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Stock</label>
+                            <input id="productStock" type="number">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Minimum Stock</label>
+                            <input id="productMinStock" type="number" value="5">
+                        </div>
+
+                        <div class="form-group">
+                            <label>GST %</label>
+                            <input id="productGST" type="number" value="18">
+                        </div>
+
+                    </div>
+
+                    <button
+                        class="primary-btn"
+                        onclick="addProduct()"
+                        style="margin-top:15px"
+                    >
+                        Add Product
+                    </button>
+
+                </div>
+
+                <br>
+
+                <div class="card table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>SKU</th>
+                                <th>Buy</th>
+                                <th>Sell</th>
+                                <th>Stock</th>
+                                <th>Min Stock</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="productsTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= PAYMENTS ================= -->
+
+            <section id="paymentsPage" class="page">
+
+                <h1 class="page-title">💳 Payments</h1>
+
+                <div class="card">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Customer</label>
+                            <input id="paymentCustomer">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Invoice Number</label>
+                            <input id="paymentInvoice">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Amount</label>
+                            <input id="paymentAmount" type="number">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Payment Method</label>
+                            <select id="paymentMethod">
+                                <option>Cash</option>
+                                <option>UPI</option>
+                                <option>Bank Transfer</option>
+                                <option>Card</option>
+                                <option>Cheque</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input id="paymentDate" type="date">
+                        </div>
+
+                    </div>
+
+                    <button
+                        class="primary-btn"
+                        onclick="addPayment()"
+                        style="margin-top:15px"
+                    >
+                        Record Payment
+                    </button>
+
+                </div>
+
+                <br>
+
+                <div class="card table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Customer</th>
+                                <th>Invoice</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="paymentsTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= LEDGER ================= -->
+
+            <section id="ledgerPage" class="page">
+
+                <h1 class="page-title">📒 Customer Ledger</h1>
+
+                <div class="card">
+
+                    <div class="form-group">
+                        <label>Customer</label>
+                        <input id="ledgerCustomer" placeholder="Enter customer name">
+                    </div>
+
+                    <button
+                        class="primary-btn"
+                        onclick="showLedger()"
+                        style="margin-top:12px"
+                    >
+                        View Ledger
+                    </button>
+
+                    <div id="ledgerResult" style="margin-top:20px"></div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= SUPPLIERS ================= -->
+
+            <section id="suppliersPage" class="page">
+
+                <h1 class="page-title">🏢 Supplier Management</h1>
+
+                <div class="card">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Supplier Name</label>
+                            <input id="supplierName">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input id="supplierPhone">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input id="supplierEmail">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Opening Payable</label>
+                            <input id="supplierBalance" type="number" value="0">
+                        </div>
+
+                    </div>
+
+                    <button
+                        class="primary-btn"
+                        onclick="addSupplier()"
+                        style="margin-top:15px"
+                    >
+                        Add Supplier
+                    </button>
+
+                </div>
+
+                <br>
+
+                <div class="card table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Supplier</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Payable</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="suppliersTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= PURCHASE BILLS ================= -->
+
+            <section id="purchasePage" class="page">
+
+                <h1 class="page-title">🛒 Purchase Bills</h1>
+
+                <div class="card">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Supplier</label>
+                            <input id="purchaseSupplier">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Purchase Invoice</label>
+                            <input id="purchaseInvoice">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Amount</label>
+                            <input id="purchaseAmount" type="number">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Due Date</label>
+                            <input id="purchaseDue" type="date">
+                        </div>
+
+                    </div>
+
+                    <button
+                        class="primary-btn"
+                        onclick="addPurchase()"
+                        style="margin-top:15px"
+                    >
+                        Add Purchase Bill
+                    </button>
+
+                </div>
+
+                <br>
+
+                <div class="card table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Supplier</th>
+                                <th>Invoice</th>
+                                <th>Amount</th>
+                                <th>Due</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="purchaseTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= QUOTATIONS ================= -->
+
+            <section id="quotationPage" class="page">
+
+                <h1 class="page-title">📝 Quotations</h1>
+
+                <div class="card">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Customer</label>
+                            <input id="quoteCustomer">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Product / Service</label>
+                            <input id="quoteProduct">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input id="quoteQty" type="number" value="1">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Price</label>
+                            <input id="quotePrice" type="number">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Valid Until</label>
+                            <input id="quoteValid" type="date">
+                        </div>
+
+                    </div>
+
+                    <button
+                        class="primary-btn"
+                        onclick="addQuotation()"
+                        style="margin-top:15px"
+                    >
+                        Create Quotation
+                    </button>
+
+                </div>
+
+                <br>
+
+                <div class="card table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Quotation</th>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Total</th>
+                                <th>Valid Until</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="quotationTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= EXPENSES ================= -->
+
+            <section id="expensesPage" class="page">
+
+                <h1 class="page-title">💰 Expense Management</h1>
+
+                <div class="card">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Expense Name</label>
+                            <input id="expenseName" placeholder="Electricity">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Category</label>
+
+                            <select id="expenseCategory">
+
+                                <option>Rent</option>
+                                <option>Electricity</option>
+                                <option>Salary</option>
+                                <option>Transport</option>
+                                <option>Packaging</option>
+                                <option>Repairs</option>
+                                <option>Advertising</option>
+                                <option>Internet</option>
+                                <option>Office Supplies</option>
+                                <option>Other</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+                            <label>Amount</label>
+                            <input id="expenseAmount" type="number">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input id="expenseDate" type="date">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Paid From</label>
+
+                            <select id="expenseAccount">
+                                <option>Cash</option>
+                                <option>Bank</option>
+                                <option>UPI</option>
+                                <option>Card</option>
+                            </select>
+
+                        </div>
+
+                        <div class="form-group full">
+                            <label>Description</label>
+                            <textarea id="expenseDescription"></textarea>
+                        </div>
+
+                    </div>
+
+                    <button
+                        class="primary-btn"
+                        onclick="addExpense()"
+                        style="margin-top:15px"
+                    >
+                        Add Expense
+                    </button>
+
+                </div>
+
+                <br>
+
+                <div class="grid grid-3">
+
+                    <div class="card">
+                        <div class="muted">Total Expenses</div>
+                        <div class="stat" id="expenseTotal">₹0</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="muted">This Month</div>
+                        <div class="stat" id="expenseMonth">₹0</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="muted">Number of Expenses</div>
+                        <div class="stat" id="expenseCount">0</div>
+                    </div>
+
+                </div>
+
+                <br>
+
+                <div class="card table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Amount</th>
+                                <th>Paid From</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="expensesTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= PROFIT ================= -->
+
+            <section id="profitPage" class="page">
+
+                <h1 class="page-title">📈 Advanced Profit Analytics</h1>
+
+                <div class="grid grid-3">
+
+                    <div class="card">
+                        <div class="muted">Sales</div>
+                        <div class="stat" id="profitSales">₹0</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="muted">Purchases</div>
+                        <div class="stat" id="profitPurchases">₹0</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="muted">Expenses</div>
+                        <div class="stat" id="profitExpenses">₹0</div>
+                    </div>
+
+                </div>
+
+                <br>
+
+                <div class="card">
+
+                    <h2>
+                        Net Profit:
+                        <span id="netProfit">₹0</span>
+                    </h2>
+
+                    <p
+                        id="profitMargin"
+                        class="muted"
+                        style="margin-top:10px"
+                    >
+                        Profit Margin: 0%
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= GST ================= -->
+
+            <section id="gstPage" class="page">
+
+                <h1 class="page-title">🧮 GST / Tax Calculator</h1>
+
+                <div class="card">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Amount</label>
+                            <input id="gstAmount" type="number">
+                        </div>
+
+                        <div class="form-group">
+                            <label>GST %</label>
+                            <input id="gstRate" type="number" value="18">
+                        </div>
+
+                    </div>
+
+                    <button
+                        class="primary-btn"
+                        onclick="calculateGST()"
+                        style="margin-top:15px"
+                    >
+                        Calculate GST
+                    </button>
+
+                    <div id="gstResult" style="margin-top:20px"></div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= DISCOUNT ================= -->
+
+            <section id="discountPage" class="page">
+
+                <h1 class="page-title">🏷️ Discount Calculator</h1>
+
+                <div class="card">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Original Price</label>
+                            <input id="discountPrice" type="number">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Discount %</label>
+                            <input id="discountRate" type="number">
+                        </div>
+
+                    </div>
+
+                    <button
+                        class="primary-btn"
+                        onclick="calculateDiscount()"
+                        style="margin-top:15px"
+                    >
+                        Calculate
+                    </button>
+
+                    <div id="discountResult" style="margin-top:20px"></div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= REMINDERS ================= -->
+
+            <section id="remindersPage" class="page">
+
+                <h1 class="page-title">🔔 Smart Payment & Expiry Reminders</h1>
+
+                <div class="card">
+
+                    <p>
+                        Smart Bill automatically checks invoice due dates,
+                        purchase due dates and other important dates.
+                    </p>
+
+                    <div
+                        id="reminderList"
+                        style="margin-top:20px"
+                    ></div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= CALENDAR ================= -->
+
+            <section id="calendarPage" class="page">
+
+                <h1 class="page-title">📅 Due-Date Calendar</h1>
+
+                <div class="card">
+
+                    <div class="calendar-header">
+
+                        <button
+                            class="secondary-btn"
+                            onclick="changeMonth(-1)"
+                        >
+                            ◀
+                        </button>
+
+                        <h2 id="calendarTitle"></h2>
+
+                        <button
+                            class="secondary-btn"
+                            onclick="changeMonth(1)"
+                        >
+                            ▶
+                        </button>
+
+                    </div>
+
+                    <div
+                        id="calendar"
+                        class="calendar-grid"
+                    ></div>
+
+                </div>
+
+                <br>
+
+                <div class="card">
+
+                    <h3>Calendar Events</h3>
+
+                    <div id="calendarEvents"></div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= RECURRING ================= -->
+
+            <section id="recurringPage" class="page">
+
+                <h1 class="page-title">🔄 Recurring Invoices</h1>
+
+                <div class="card">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Customer</label>
+                            <input id="recCustomer">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Description</label>
+                            <input id="recDescription">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Amount</label>
+                            <input id="recAmount" type="number">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Frequency</label>
+
+                            <select id="recFrequency">
+                                <option value="7">Every Week</option>
+                                <option value="30">Every Month</option>
+                                <option value="90">Every 3 Months</option>
+                                <option value="180">Every 6 Months</option>
+                                <option value="365">Every Year</option>
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+                            <label>Next Invoice Date</label>
+                            <input id="recNextDate" type="date">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Mode</label>
+
+                            <select id="recMode">
+                                <option value="ask">
+                                    Ask Before Creating
+                                </option>
+
+                                <option value="auto">
+                                    Generate Automatically
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <button
+                        class="primary-btn"
+                        onclick="addRecurring()"
+                        style="margin-top:15px"
+                    >
+                        Add Recurring Invoice
+                    </button>
+
+                </div>
+
+                <br>
+
+                <div class="card table-wrap">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Customer</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Frequency</th>
+                                <th>Next Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="recurringTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= BACKUP ================= -->
+
+            <section id="backupPage" class="page">
+
+                <h1 class="page-title">💾 Backup & Restore</h1>
+
+                <div class="grid grid-2">
+
+                    <div class="card">
+
+                        <h2>⬇️ Create Backup</h2>
+
+                        <p
+                            class="muted"
+                            style="margin:10px 0"
+                        >
+                            Save your Smart Bill business data to a
+                            backup file.
+                        </p>
+
+                        <button
+                            class="success-btn"
+                            onclick="backupData()"
+                        >
+                            Download Backup
+                        </button>
+
+                    </div>
+
+                    <div class="card">
+
+                        <h2>⬆️ Restore Backup</h2>
+
+                        <p
+                            class="muted"
+                            style="margin:10px 0"
+                        >
+                            Restore your saved Smart Bill data.
+                        </p>
+
+                        <input
+                            type="file"
+                            id="restoreFile"
+                            accept=".json"
+                        >
+
+                        <button
+                            class="primary-btn"
+                            onclick="restoreData()"
+                            style="margin-top:10px"
+                        >
+                            Restore
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <br>
+
+                <div class="card">
+
+                    <h3>⚠️ Important</h3>
+
+                    <p class="muted" style="margin-top:8px">
+                        Restoring a backup replaces the current
+                        Smart Bill data with the data contained
+                        in the backup.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= AI ================= -->
+
+            <section id="aiPage" class="page">
+
+                <h1 class="page-title">🤖 Smart Bill AI — Advanced Mode</h1>
+
+                <div class="ai-box">
+
+                    <div
+                        id="aiMessages"
+                        class="ai-messages"
+                    >
+
+                        <div class="ai-message ai-bot">
+                            Hello! I am Smart Bill AI.
+                            Ask me about GST, tax, discount,
+                            profit, percentages, buying price,
+                            selling price, expenses or business
+                            calculations.
+                        </div>
+
+                    </div>
+
+                    <div class="ai-input">
+
+                        <input
+                            id="aiInput"
+                            placeholder="Example: ₹69,000 + 18% GST"
+                            onkeydown="if(event.key==='Enter')askAI()"
+                        >
+
+                        <button
+                            class="primary-btn"
+                            onclick="askAI()"
+                        >
+                            Send
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= FEEDBACK ================= -->
+
+            <section id="feedbackPage" class="page">
+
+                <h1 class="page-title">⭐ Feedback</h1>
+
+                <div class="card">
+
+                    <h3>How is Smart Bill?</h3>
+
+                    <div
+                        style="font-size:35px;margin:15px 0"
+                        id="stars"
+                    >
+                        <button onclick="setRating(1)">☆</button>
+                        <button onclick="setRating(2)">☆</button>
+                        <button onclick="setRating(3)">☆</button>
+                        <button onclick="setRating(4)">☆</button>
+                        <button onclick="setRating(5)">☆</button>
+                    </div>
+
+                    <textarea
+                        id="feedbackText"
+                        placeholder="Write your feedback..."
+                        style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px"
+                    ></textarea>
+
+                    <button
+                        class="primary-btn"
+                        onclick="submitFeedback()"
+                        style="margin-top:12px"
+                    >
+                        Submit Feedback
+                    </button>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</section>
+
+
+<script>
+
+/* =====================================================
+   SMART BILL DATA
+===================================================== */
+
+const DB_KEY = "smartBillCompleteV1";
+
+let db = {
+    account:{
+        business:"",
+        password:"",
+        currency:"₹"
+    },
+
+    bills:[],
+    customers:[],
+    products:[],
+    payments:[],
+    suppliers:[],
+    purchases:[],
+    quotations:[],
+    expenses:[],
+    recurring:[],
+    feedback:[],
+    invoiceCounter:1000,
+    quotationCounter:1000
+};
+
+let calendarDate = new Date();
+let rating = 0;
+
+
+/* =====================================================
+   STORAGE
+===================================================== */
+
+function saveDB(){
+    localStorage.setItem(DB_KEY,JSON.stringify(db));
+}
+
+function loadDB(){
+
+    const saved=localStorage.getItem(DB_KEY);
+
+    if(saved){
+
+        try{
+            db=JSON.parse(saved);
+        }catch(e){
+            console.log(e);
+        }
+
+    }
+
+}
+
+
+/* =====================================================
+   AUTH
+===================================================== */
+
+function showCreate(){
+
+    document.getElementById("loginArea")
+        .classList.add("hidden");
+
+    document.getElementById("createArea")
+        .classList.remove("hidden");
+
+}
+
+function showLogin(){
+
+    document.getElementById("createArea")
+        .classList.add("hidden");
+
+    document.getElementById("loginArea")
+        .classList.remove("hidden");
+
+}
+
+function createAccount(){
+
+    const business=
+        document.getElementById("createBusiness").value.trim();
+
+    const password=
+        document.getElementById("createPassword").value;
+
+    const password2=
+        document.getElementById("createPassword2").value;
+
+    const currency=
+        document.getElementById("createCurrency").value;
+
+    if(!business){
+        alert("Please enter business name.");
+        return;
+    }
+
+    if(password.length<9 ||
+       !/[A-Za-z]/.test(password) ||
+       !/[0-9]/.test(password)){
+
+        alert(
+            "Password must contain at least 9 characters, including letters and numbers."
+        );
+
+        return;
+    }
+
+    if(password!==password2){
+
+        alert("Passwords do not match.");
+        return;
+
+    }
+
+    db.account={
+        business,
+        password,
+        currency
+    };
+
+    saveDB();
+
+    alert("Account created successfully.");
+
+    showLogin();
+
+}
+
+function login(){
+
+    const business=
+        document.getElementById("loginBusiness").value.trim();
+
+    const password=
+        document.getElementById("loginPassword").value;
+
+    if(
+        business===db.account.business &&
+        password===db.account.password
+    ){
+
+        openApp();
+
+    }else{
+
+        alert("Incorrect business name or password.");
+
+    }
+
+}
+
+function openApp(){
+
+    applyTheme();
+
+    document
+        .getElementById("authScreen")
+        .classList.add("hidden");
+
+    document
+        .getElementById("app")
+        .classList.remove("hidden");
+
+    document
+        .getElementById("businessDisplay")
+        .textContent=db.account.business;
+
+    renderAll();
+
+}
+
+function logout(){
+
+    document
+        .getElementById("app")
+        .classList.add("hidden");
+
+    document
+        .getElementById("authScreen")
+        .classList.remove("hidden");
+
+}
+
+
+/* =====================================================
+   DARK MODE
+===================================================== */
+
+function applyTheme(){
+    const dark=localStorage.getItem("smartBillDarkMode")==="true";
+    document.body.classList.toggle("dark",dark);
+    const btn=document.getElementById("themeToggle");
+    if(btn) btn.textContent=dark ? "☀️ Light" : "🌙 Dark";
+}
+
+function toggleDarkMode(){
+    const dark=!document.body.classList.contains("dark");
+    document.body.classList.toggle("dark",dark);
+    localStorage.setItem("smartBillDarkMode",dark ? "true" : "false");
+    const btn=document.getElementById("themeToggle");
+    if(btn) btn.textContent=dark ? "☀️ Light" : "🌙 Dark";
+}
+
+function updateDashboardDate(){
+    const el=document.getElementById("dashboardDate");
+    if(el){
+        el.textContent=new Date().toLocaleDateString(undefined,{
+            weekday:"long",year:"numeric",month:"long",day:"numeric"
+        });
+    }
+}
+
+/* =====================================================
+   NAVIGATION
+===================================================== */
+
+function openPage(id,btn){
+
+    document.querySelectorAll(".page")
+        .forEach(p=>p.classList.remove("active"));
+
+    const page=document.getElementById(id);
+
+    if(page){
+        page.classList.add("active");
+    }
+
+    document.querySelectorAll(".nav-btn")
+        .forEach(b=>b.classList.remove("active"));
+
+    if(btn){
+        btn.classList.add("active");
+    }
+
+    renderAll();
+
+}
+
+
+/* =====================================================
+   FORMAT
+===================================================== */
+
+function money(value){
+
+    return (
+        db.account.currency +
+        Number(value||0).toLocaleString(
+            undefined,
+            {
+                maximumFractionDigits:2
+            }
+        )
+    );
+
+}
+
+function today(){
+
+    return new Date().toISOString().split("T")[0];
+
+}
+
+function id(){
+
+    return Date.now()+"_"+Math.random()
+        .toString(36)
+        .substring(2,8);
+
+}
+
+
+/* =====================================================
+   BILLS
+===================================================== */
+
+function addBill(){
+
+    const customer=
+        document.getElementById("billCustomer").value.trim();
+
+    const product=
+        document.getElementById("billProduct").value.trim();
+
+    const qty=
+        Number(document.getElementById("billQty").value)||0;
+
+    const price=
+        Number(document.getElementById("billPrice").value)||0;
+
+    const discount=
+        Number(document.getElementById("billDiscount").value)||0;
+
+    const gst=
+        Number(document.getElementById("billGST").value)||0;
+
+    const dueDate=
+        document.getElementById("billDueDate").value;
+
+    const status=
+        document.getElementById("billStatus").value;
+
+    if(!customer || !product || qty<=0){
+
+        alert("Please enter customer, product and quantity.");
+        return;
+
+    }
+
+    const subtotal=qty*price;
+
+    const discountAmount=
+        subtotal*discount/100;
+
+    const taxable=
+        subtotal-discountAmount;
+
+    const gstAmount=
+        taxable*gst/100;
+
+    const total=
+        taxable+gstAmount;
+
+    db.invoiceCounter++;
+
+    const invoice=
+        "SB-"+db.invoiceCounter;
+
+    db.bills.push({
+
+        id:id(),
+
+        invoice,
+
+        customer,
+
+        product,
+
+        qty,
+
+        price,
+
+        discount,
+
+        gst,
+
+        subtotal,
+
+        discountAmount,
+
+        gstAmount,
+
+        total,
+
+        dueDate,
+
+        status,
+
+        paid:status==="Paid"?total:0,
+
+        date:today()
+
+    });
+
+    saveDB();
+
+    alert(
+        "Invoice "+invoice+
+        " created.\nTotal: "+money(total)
+    );
+
+    document.getElementById("billCustomer").value="";
+    document.getElementById("billProduct").value="";
+
+    renderAll();
+
+}
+
+function deleteBill(i){
+
+    if(confirm("Delete this invoice?")){
+
+        db.bills.splice(i,1);
+
+        saveDB();
+
+        renderAll();
+
+    }
+
+}
+
+
+/* =====================================================
+   CUSTOMERS
+===================================================== */
+
+function addCustomer(){
+
+    const name=
+        document.getElementById("customerName").value.trim();
+
+    if(!name){
+
+        alert("Enter customer name.");
+        return;
+
+    }
+
+    db.customers.push({
+
+        id:id(),
+
+        name,
+
+        phone:
+            document.getElementById("customerPhone").value,
+
+        email:
+            document.getElementById("customerEmail").value,
+
+        balance:
+            Number(
+                document.getElementById("customerBalance").value
+            )||0
+
+    });
+
+    saveDB();
+
+    renderAll();
+
+}
+
+function deleteCustomer(i){
+
+    if(confirm("Delete customer?")){
+
+        db.customers.splice(i,1);
+
+        saveDB();
+
+        renderAll();
+
+    }
+
+}
+
+
+/* =====================================================
+   PRODUCTS
+===================================================== */
+
+function addProduct(){
+
+    const name=
+        document.getElementById("productName").value.trim();
+
+    if(!name){
+
+        alert("Enter product name.");
+        return;
+
+    }
+
+    db.products.push({
+
+        id:id(),
+
+        name,
+
+        sku:
+            document.getElementById("productSKU").value,
+
+        buy:
+            Number(document.getElementById("productBuy").value)||0,
+
+        sell:
+            Number(document.getElementById("productSell").value)||0,
+
+        stock:
+            Number(document.getElementById("productStock").value)||0,
+
+        minStock:
+            Number(document.getElementById("productMinStock").value)||0,
+
+        gst:
+            Number(document.getElementById("productGST").value)||0
+
+    });
+
+    saveDB();
+
+    renderAll();
+
+}
+
+function deleteProduct(i){
+
+    if(confirm("Delete product?")){
+
+        db.products.splice(i,1);
+
+        saveDB();
+
+        renderAll();
+
+    }
+
+}
+
+
+/* =====================================================
+   PAYMENTS
+===================================================== */
+
+function addPayment(){
+
+    const amount=
+        Number(document.getElementById("paymentAmount").value)||0;
+
+    if(amount<=0){
+
+        alert("Enter payment amount.");
+        return;
+
+    }
+
+    db.payments.push({
+
+        id:id(),
+
+        customer:
+            document.getElementById("paymentCustomer").value,
+
+        invoice:
+            document.getElementById("paymentInvoice").value,
+
+        amount,
+
+        method:
+            document.getElementById("paymentMethod").value,
+
+        date:
+            document.getElementById("paymentDate").value ||
+            today()
+
+    });
+
+    saveDB();
+
+    renderAll();
+
+}
+
+
+/* =====================================================
+   SUPPLIERS
+===================================================== */
+
+function addSupplier(){
+
+    const name=
+        document.getElementById("supplierName").value.trim();
+
+    if(!name){
+
+        alert("Enter supplier name.");
+        return;
+
+    }
+
+    db.suppliers.push({
+
+        id:id(),
+
+        name,
+
+        phone:
+            document.getElementById("supplierPhone").value,
+
+        email:
+            document.getElementById("supplierEmail").value,
+
+        balance:
+            Number(document.getElementById("supplierBalance").value)||0
+
+    });
+
+    saveDB();
+
+    renderAll();
+
+}
+
+
+/* =====================================================
+   PURCHASES
+===================================================== */
+
+function addPurchase(){
+
+    const amount=
+        Number(document.getElementById("purchaseAmount").value)||0;
+
+    if(amount<=0){
+
+        alert("Enter purchase amount.");
+        return;
+
+    }
+
+    db.purchases.push({
+
+        id:id(),
+
+        supplier:
+            document.getElementById("purchaseSupplier").value,
+
+        invoice:
+            document.getElementById("purchaseInvoice").value,
+
+        amount,
+
+        due:
+            document.getElementById("purchaseDue").value,
+
+        date:today()
+
+    });
+
+    saveDB();
+
+    renderAll();
+
+}
+
+
+/* =====================================================
+   QUOTATIONS
+===================================================== */
+
+function addQuotation(){
+
+    const qty=
+        Number(document.getElementById("quoteQty").value)||0;
+
+    const price=
+        Number(document.getElementById("quotePrice").value)||0;
+
+    db.quotationCounter++;
+
+    db.quotations.push({
+
+        id:id(),
+
+        quotation:
+            "QT-"+db.quotationCounter,
+
+        customer:
+            document.getElementById("quoteCustomer").value,
+
+        product:
+            document.getElementById("quoteProduct").value,
+
+        qty,
+
+        price,
+
+        total:qty*price,
+
+        valid:
+            document.getElementById("quoteValid").value,
+
+        date:today()
+
+    });
+
+    saveDB();
+
+    renderAll();
+
+}
+
+
+/* =====================================================
+   EXPENSE MANAGEMENT
+===================================================== */
+
+function addExpense(){
+
+    const name=
+        document.getElementById("expenseName").value.trim();
+
+    const amount=
+        Number(document.getElementById("expenseAmount").value)||0;
+
+    if(!name || amount<=0){
+
+        alert("Enter expense name and amount.");
+        return;
+
+    }
+
+    db.expenses.push({
+
+        id:id(),
+
+        name,
+
+        category:
+            document.getElementById("expenseCategory").value,
+
+        amount,
+
+        date:
+            document.getElementById("expenseDate").value ||
+            today(),
+
+        account:
+            document.getElementById("expenseAccount").value,
+
+        description:
+            document.getElementById("expenseDescription").value
+
+    });
+
+    saveDB();
+
+    renderAll();
+
+}
+
+function deleteExpense(i){
+
+    if(confirm("Delete this expense?")){
+
+        db.expenses.splice(i,1);
+
+        saveDB();
+
+        renderAll();
+
+    }
+
+}
+
+
+/* =====================================================
+   RECURRING INVOICES
+===================================================== */
+
+function addRecurring(){
+
+    const customer=
+        document.getElementById("recCustomer").value.trim();
+
+    const amount=
+        Number(document.getElementById("recAmount").value)||0;
+
+    if(!customer || amount<=0){
+
+        alert("Enter customer and amount.");
+        return;
+
+    }
+
+    const days=
+        Number(
+            document.getElementById("recFrequency").value
+        );
+
+    const frequencyText=
+        document.getElementById("recFrequency")
+        .options[
+            document.getElementById("recFrequency").selectedIndex
+        ].text;
+
+    db.recurring.push({
+
+        id:id(),
+
+        customer,
+
+        description:
+            document.getElementById("recDescription").value,
+
+        amount,
+
+        days,
+
+        frequencyText,
+
+        nextDate:
+            document.getElementById("recNextDate").value ||
+            today(),
+
+        mode:
+            document.getElementById("recMode").value,
+
+        active:true
+
+    });
+
+    saveDB();
+
+    renderAll();
+
+}
+
+function deleteRecurring(i){
+
+    if(confirm("Delete recurring invoice?")){
+
+        db.recurring.splice(i,1);
+
+        saveDB();
+
+        renderAll();
+
+    }
+
+}
+
+function processRecurring(){
+
+    const now=new Date();
+
+    db.recurring.forEach(r=>{
+
+        if(!r.active || !r.nextDate) return;
+
+        const next=new Date(r.nextDate);
+
+        if(next<=now){
+
+            if(r.mode==="auto"){
+
+                db.invoiceCounter++;
+
+                db.bills.push({
+
+                    id:id(),
+
+                    invoice:"SB-"+db.invoiceCounter,
+
+                    customer:r.customer,
+
+                    product:r.description || "Recurring Invoice",
+
+                    qty:1,
+
+                    price:r.amount,
+
+                    discount:0,
+
+                    gst:0,
+
+                    subtotal:r.amount,
+
+                    discountAmount:0,
+
+                    gstAmount:0,
+
+                    total:r.amount,
+
+                    dueDate:r.nextDate,
+
+                    status:"Unpaid",
+
+                    paid:0,
+
+                    date:today()
+
+                });
+
+            }
+
+            else{
+
+                alert(
+                    "Recurring invoice is due for "+
+                    r.customer+
+                    " — "+money(r.amount)
+                );
+
+            }
+
+            const newDate=
+                new Date(next.getTime());
+
+            newDate.setDate(
+                newDate.getDate()+r.days
+            );
+
+            r.nextDate=
+                newDate.toISOString().split("T")[0];
+
+        }
+
+    });
+
+    saveDB();
+
+}
+
+
+/* =====================================================
+   GST
+===================================================== */
+
+function calculateGST(){
+
+    const amount=
+        Number(document.getElementById("gstAmount").value)||0;
+
+    const rate=
+        Number(document.getElementById("gstRate").value)||0;
+
+    const tax=
+        amount*rate/100;
+
+    document.getElementById("gstResult").innerHTML=`
+
+        <div class="card">
+
+            <strong>Taxable Amount:</strong>
+            ${money(amount)}
+
+            <br><br>
+
+            <strong>GST:</strong>
+            ${money(tax)}
+
+            <br><br>
+
+            <strong>Total:</strong>
+            ${money(amount+tax)}
+
+        </div>
+
+    `;
+
+}
+
+
+/* =====================================================
+   DISCOUNT
+===================================================== */
+
+function calculateDiscount(){
+
+    const amount=
+        Number(document.getElementById("discountPrice").value)||0;
+
+    const rate=
+        Number(document.getElementById("discountRate").value)||0;
+
+    const discount=
+        amount*rate/100;
+
+    document.getElementById("discountResult").innerHTML=`
+
+        <div class="card">
+
+            Discount:
+            <strong>${money(discount)}</strong>
+
+            <br><br>
+
+            Final Price:
+            <strong>${money(amount-discount)}</strong>
+
+        </div>
+
+    `;
+
+}
+
+
+/* =====================================================
+   LEDGER
+===================================================== */
+
+function showLedger(){
+
+    const customer=
+        document.getElementById("ledgerCustomer")
+        .value
+        .trim()
+        .toLowerCase();
+
+    if(!customer){
+
+        alert("Enter customer name.");
+        return;
+
+    }
+
+    const bills=
+        db.bills.filter(
+            b=>b.customer.toLowerCase()===customer
+        );
+
+    const payments=
+        db.payments.filter(
+            p=>p.customer.toLowerCase()===customer
+        );
+
+    const sales=
+        bills.reduce(
+            (s,b)=>s+Number(b.total),0
+        );
+
+    const paid=
+        payments.reduce(
+            (s,p)=>s+Number(p.amount),0
+        );
+
+    const balance=sales-paid;
+
+    document.getElementById("ledgerResult").innerHTML=`
+
+        <div class="grid grid-3">
+
+            <div class="card">
+                Sales<br>
+                <strong>${money(sales)}</strong>
+            </div>
+
+            <div class="card">
+                Paid<br>
+                <strong>${money(paid)}</strong>
+            </div>
+
+            <div class="card">
+                Outstanding<br>
+                <strong>${money(balance)}</strong>
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+/* =====================================================
+   CALENDAR
+===================================================== */
+
+function changeMonth(amount){
+
+    calendarDate.setMonth(
+        calendarDate.getMonth()+amount
+    );
+
+    renderCalendar();
+
+}
+
+function getCalendarEvents(){
+
+    const events=[];
+
+    db.bills.forEach(b=>{
+
+        if(b.dueDate){
+
+            events.push({
+
+                date:b.dueDate,
+
+                title:
+                    "💳 "+b.customer+
+                    " "+money(b.total),
+
+                type:"Customer Payment"
+
+            });
+
+        }
+
+    });
+
+    db.purchases.forEach(p=>{
+
+        if(p.due){
+
+            events.push({
+
+                date:p.due,
+
+                title:
+                    "🏢 "+p.supplier+
+                    " "+money(p.amount),
+
+                type:"Supplier Payment"
+
+            });
+
+        }
+
+    });
+
+    db.recurring.forEach(r=>{
+
+        if(r.nextDate){
+
+            events.push({
+
+                date:r.nextDate,
+
+                title:
+                    "🔄 "+r.customer+
+                    " "+money(r.amount),
+
+                type:"Recurring Invoice"
+
+            });
+
+        }
+
+    });
+
+    return events;
+
+}
+
+function renderCalendar(){
+
+    const year=
+        calendarDate.getFullYear();
+
+    const month=
+        calendarDate.getMonth();
+
+    document.getElementById("calendarTitle")
+        .textContent=
+        calendarDate.toLocaleString(
+            undefined,
+            {
+                month:"long",
+                year:"numeric"
+            }
+        );
+
+    const first=
+        new Date(year,month,1).getDay();
+
+    const days=
+        new Date(year,month+1,0).getDate();
+
+    let html="";
+
+    [
+        "Sun","Mon","Tue","Wed",
+        "Thu","Fri","Sat"
+    ].forEach(d=>{
+
+        html+=`
+            <div class="calendar-day-name">
+                ${d}
+            </div>
+        `;
+
+    });
+
+    for(let i=0;i<first;i++){
+
+        html+=`
+            <div class="calendar-cell"></div>
+        `;
+
+    }
+
+    const events=getCalendarEvents();
+
+    for(let day=1;day<=days;day++){
+
+        const date=
+            `${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+
+        const dayEvents=
+            events.filter(e=>e.date===date);
+
+        html+=`
+
+            <div class="calendar-cell">
+
+                <div class="calendar-date">
+                    ${day}
+                </div>
+
+                ${dayEvents.map(
+                    e=>`
+                        <div class="calendar-event">
+                            ${e.title}
+                        </div>
+                    `
+                ).join("")}
+
+            </div>
+
+        `;
+
+    }
+
+    document.getElementById("calendar")
+        .innerHTML=html;
+
+    document.getElementById("calendarEvents")
+        .innerHTML=
+        events.length
+        ? events.map(
+            e=>`
+                <p style="padding:7px 0">
+                    📅 <strong>${e.date}</strong>
+                    — ${e.title}
+                </p>
+            `
+        ).join("")
+        : "<p class='muted'>No upcoming events.</p>";
+
+}
+
+
+/* =====================================================
+   REMINDERS
+===================================================== */
+
+function dateDifference(date){
+
+    const a=
+        new Date();
+
+    const b=
+        new Date(date);
+
+    a.setHours(0,0,0,0);
+    b.setHours(0,0,0,0);
+
+    return Math.round(
+        (b-a)/(1000*60*60*24)
+    );
+
+}
+
+function renderReminders(){
+
+    const list=[];
+
+    db.bills.forEach(b=>{
+
+        if(!b.dueDate) return;
+
+        const diff=dateDifference(b.dueDate);
+
+        if(diff<=7){
+
+            list.push(`
+                <div class="card"
+                     style="margin-bottom:10px">
+
+                    🔔 Payment reminder:
+                    <strong>${b.customer}</strong>
+
+                    owes
+                    <strong>${money(b.total)}</strong>
+
+                    <br>
+
+                    Due:
+                    ${b.dueDate}
+
+                    ${
+                        diff<0
+                        ? `<span class="badge red">
+                             OVERDUE
+                           </span>`
+                        : `<span class="badge yellow">
+                             ${diff} days
+                           </span>`
+                    }
+
+                </div>
+            `);
+
+        }
+
+    });
+
+    db.purchases.forEach(p=>{
+
+        if(!p.due) return;
+
+        const diff=dateDifference(p.due);
+
+        if(diff<=7){
+
+            list.push(`
+                <div class="card"
+                     style="margin-bottom:10px">
+
+                    🏢 Supplier payment:
+                    <strong>${p.supplier}</strong>
+
+                    — ${money(p.amount)}
+
+                    <br>
+
+                    Due:
+                    ${p.due}
+
+                </div>
+            `);
+
+        }
+
+    });
+
+    document.getElementById("reminderList")
+        .innerHTML=
+        list.length
+        ? list.join("")
+        : "<p class='muted'>No urgent reminders.</p>";
+
+}
+
+
+/* =====================================================
+   BACKUP
+===================================================== */
+
+function backupData(){
+
+    const backup={
+        app:"Smart Bill",
+        version:"1.0",
+        createdAt:new Date().toISOString(),
+        data:db
+    };
+
+    const blob=
+        new Blob(
+            [
+                JSON.stringify(
+                    backup,
+                    null,
+                    2
+                )
+            ],
+            {
+                type:"application/json"
+            }
+        );
+
+    const url=
+        URL.createObjectURL(blob);
+
+    const a=
+        document.createElement("a");
+
+    const date=
+        new Date()
+        .toISOString()
+        .slice(0,10);
+
+    a.href=url;
+
+    a.download=
+        "SmartBill_Backup_"+date+".json";
+
+    a.click();
+
+    URL.revokeObjectURL(url);
+
+}
+
+function restoreData(){
+
+    const file=
+        document.getElementById("restoreFile")
+        .files[0];
+
+    if(!file){
+
+        alert("Please select a backup file.");
+        return;
+
+    }
+
+    if(!confirm(
+        "Restore backup?\n\n"+
+        "Current Smart Bill data will be replaced."
+    )){
+
+        return;
+
+    }
+
+    const reader=new FileReader();
+
+    reader.onload=function(e){
+
+        try{
+
+            const backup=
+                JSON.parse(e.target.result);
+
+            if(
+                !backup.data ||
+                !backup.data.account
+            ){
+
+                throw new Error("Invalid backup");
+
+            }
+
+            db=backup.data;
+
+            saveDB();
+
+            alert("Backup restored successfully.");
+
+            renderAll();
+
+        }
+        catch(err){
+
+            alert(
+                "This is not a valid Smart Bill backup."
+            );
+
+        }
+
+    };
+
+    reader.readAsText(file);
+
+}
+
+
+/* =====================================================
+   AI ENGINE
+===================================================== */
+
+function aiReply(text){
+
+    const raw=text.trim();
+
+    const lower=raw.toLowerCase();
+
+    /*
+       GST
+    */
+
+    const gstMatch=
+        raw.match(
+            /([\d,]+(?:\.\d+)?)\s*\+?\s*(\d+(?:\.\d+)?)\s*%\s*gst/i
+        );
+
+    if(gstMatch){
+
+        const amount=
+            Number(gstMatch[1].replace(/,/g,""));
+
+        const rate=
+            Number(gstMatch[2]);
+
+        const tax=
+            amount*rate/100;
+
+        return `
+            GST = ${money(tax)}<br>
+            Total = <strong>${money(amount+tax)}</strong>
+        `;
+
+    }
+
+    /*
+       Percentage
+    */
+
+    const percentMatch=
+        raw.match(
+            /(\d+(?:\.\d+)?)\s*%\s*(?:of)\s*([\d,]+(?:\.\d+)?)/i
+        );
+
+    if(percentMatch){
+
+        const rate=
+            Number(percentMatch[1]);
+
+        const amount=
+            Number(
+                percentMatch[2].replace(/,/g,"")
+            );
+
+        return `
+            ${rate}% of ${money(amount)}
+            =
+            <strong>
+                ${money(amount*rate/100)}
+            </strong>
+        `;
+
+    }
+
+    /*
+       Discount
+    */
+
+    if(
+        lower.includes("discount") &&
+        /\d/.test(raw)
+    ){
+
+        const nums=
+            raw.match(
+                /\d+(?:\.\d+)?/g
+            )||[];
+
+        if(nums.length>=2){
+
+            const amount=Number(nums[0]);
+            const rate=Number(nums[1]);
+
+            const discount=
+                amount*rate/100;
+
+            return `
+                Discount:
+                <strong>${money(discount)}</strong><br>
+                Final Price:
+                <strong>${money(amount-discount)}</strong>
+            `;
+
+        }
+
+    }
+
+    /*
+       Business totals
+    */
+
+    if(
+        lower.includes("total sales") ||
+        lower.includes("sales")
+    ){
+
+        const sales=
+            db.bills.reduce(
+                (s,b)=>s+Number(b.total),0
+            );
+
+        return `
+            Your total recorded sales are
+            <strong>${money(sales)}</strong>.
+        `;
+
+    }
+
+    if(
+        lower.includes("expense") ||
+        lower.includes("expenses")
+    ){
+
+        const expenses=
+            db.expenses.reduce(
+                (s,e)=>s+Number(e.amount),0
+            );
+
+        return `
+            Your total recorded expenses are
+            <strong>${money(expenses)}</strong>.
+        `;
+
+    }
+
+    if(
+        lower.includes("profit")
+    ){
+
+        const sales=
+            db.bills.reduce(
+                (s,b)=>s+Number(b.total),0
+            );
+
+        const purchases=
+            db.purchases.reduce(
+                (s,p)=>s+Number(p.amount),0
+            );
+
+        const expenses=
+            db.expenses.reduce(
+                (s,e)=>s+Number(e.amount),0
+            );
+
+        const profit=
+            sales-purchases-expenses;
+
+        return `
+            Sales: ${money(sales)}<br>
+            Purchases: ${money(purchases)}<br>
+            Expenses: ${money(expenses)}<br><br>
+            Net Profit:
+            <strong>${money(profit)}</strong>
+        `;
+
+    }
+
+    if(
+        lower.includes("outstanding") ||
+        lower.includes("owe")
+    ){
+
+        const sales=
+            db.bills.reduce(
+                (s,b)=>s+Number(b.total),0
+            );
+
+        const paid=
+            db.payments.reduce(
+                (s,p)=>s+Number(p.amount),0
+            );
+
+        return `
+            Outstanding customer balance:
+            <strong>${money(sales-paid)}</strong>
+        `;
+
+    }
+
+    if(
+        lower.includes("stock") ||
+        lower.includes("inventory")
+    ){
+
+        const low=
+            db.products.filter(
+                p=>Number(p.stock)<=Number(p.minStock)
+            );
+
+        if(!low.length){
+
+            return "Your recorded products are currently above their minimum stock levels.";
+
+        }
+
+        return `
+            ⚠️ Low-stock products:<br><br>
+            ${
+                low.map(
+                    p=>`
+                        • ${p.name}
+                        — ${p.stock} remaining
+                    `
+                ).join("<br>")
+            }
+        `;
+
+    }
+
+    return `
+        I can help with:<br><br>
+        • GST and tax calculations<br>
+        • Discounts<br>
+        • Profit<br>
+        • Expenses<br>
+        • Sales<br>
+        • Outstanding payments<br>
+        • Inventory<br>
+        • Percentages<br>
+        • Buying and selling price calculations<br><br>
+
+        Try:
+        <strong>₹69000 + 18% GST</strong>
+    `;
+
+}
+
+function askAI(){
+
+    const input=
+        document.getElementById("aiInput");
+
+    const text=
+        input.value.trim();
+
+    if(!text) return;
+
+    const messages=
+        document.getElementById("aiMessages");
+
+    messages.innerHTML+=`
+
+        <div class="ai-message ai-user">
+            ${escapeHTML(text)}
+        </div>
+
+    `;
+
+    const answer=aiReply(text);
+
+    messages.innerHTML+=`
+
+        <div class="ai-message ai-bot">
+            ${answer}
+        </div>
+
+    `;
+
+    input.value="";
+
+    messages.scrollTop=
+        messages.scrollHeight;
+
+}
+
+function escapeHTML(text){
+
+    return text
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+
+}
+
+
+/* =====================================================
+   FEEDBACK
+===================================================== */
+
+function setRating(value){
+
+    rating=value;
+
+    const buttons=
+        document.querySelectorAll("#stars button");
+
+    buttons.forEach(
+        (b,i)=>{
+            b.textContent=
+                i<value ? "★" : "☆";
+        }
+    );
+
+}
+
+function submitFeedback(){
+
+    if(!rating){
+
+        alert("Please select a rating.");
+        return;
+
+    }
+
+    db.feedback.push({
+
+        rating,
+
+        text:
+            document.getElementById("feedbackText").value,
+
+        date:
+            new Date().toISOString()
+
+    });
+
+    saveDB();
+
+    alert("Thank you for your feedback!");
+
+    document.getElementById("feedbackText").value="";
+
+}
+
+
+/* =====================================================
+   RENDER BILLS
+===================================================== */
+
+function renderBills(){
+
+    const body=
+        document.getElementById("billsTable");
+
+    body.innerHTML=
+        db.bills.map(
+            (b,i)=>`
+
+                <tr>
+
+                    <td>${b.invoice}</td>
+
+                    <td>${escapeHTML(b.customer)}</td>
+
+                    <td>${escapeHTML(b.product)}</td>
+
+                    <td>${money(b.total)}</td>
+
+                    <td>${b.dueDate||"-"}</td>
+
+                    <td>
+                        <span class="badge ${
+                            b.status==="Paid"
+                            ? "green"
+                            : b.status==="Partial"
+                            ? "yellow"
+                            : "red"
+                        }">
+                            ${b.status}
+                        </span>
+                    </td>
+
+                    <td>
+                        <button
+                            class="danger-btn"
+                            onclick="deleteBill(${i})"
+                        >
+                            Delete
+                        </button>
+                    </td>
+
+                </tr>
+
+            `
+        ).join("");
+
+}
+
+
+/* =====================================================
+   RENDER CUSTOMERS
+===================================================== */
+
+function renderCustomers(){
+
+    document.getElementById("customersTable")
+        .innerHTML=
+        db.customers.map(
+            (c,i)=>`
+
+                <tr>
+
+                    <td>${escapeHTML(c.name)}</td>
+                    <td>${escapeHTML(c.phone)}</td>
+                    <td>${escapeHTML(c.email)}</td>
+                    <td>${money(c.balance)}</td>
+
+                    <td>
+                        <button
+                            class="danger-btn"
+                            onclick="deleteCustomer(${i})"
+                        >
+                            Delete
+                        </button>
+                    </td>
+
+                </tr>
+
+            `
+        ).join("");
+
+}
+
+
+/* =====================================================
+   RENDER PRODUCTS
+===================================================== */
+
+function renderProducts(){
+
+    document.getElementById("productsTable")
+        .innerHTML=
+        db.products.map(
+            (p,i)=>`
+
+                <tr>
+
+                    <td>${escapeHTML(p.name)}</td>
+                    <td>${escapeHTML(p.sku)}</td>
+                    <td>${money(p.buy)}</td>
+                    <td>${money(p.sell)}</td>
+
+                    <td>
+                        ${
+                            p.stock<=p.minStock
+                            ? `<span class="badge red">
+                                ${p.stock} LOW
+                               </span>`
+                            : `<span class="badge green">
+                                ${p.stock}
+                               </span>`
+                        }
+                    </td>
+
+                    <td>${p.minStock}</td>
+
+                    <td>
+                        <button
+                            class="danger-btn"
+                            onclick="deleteProduct(${i})"
+                        >
+                            Delete
+                        </button>
+                    </td>
+
+                </tr>
+
+            `
+        ).join("");
+
+}
+
+
+/* =====================================================
+   RENDER PAYMENTS
+===================================================== */
+
+function renderPayments(){
+
+    document.getElementById("paymentsTable")
+        .innerHTML=
+        db.payments.map(
+            p=>`
+
+                <tr>
+                    <td>${p.date}</td>
+                    <td>${escapeHTML(p.customer)}</td>
+                    <td>${escapeHTML(p.invoice)}</td>
+                    <td>${money(p.amount)}</td>
+                    <td>${p.method}</td>
+                </tr>
+
+            `
+        ).join("");
+
+}
+
+
+/* =====================================================
+   RENDER SUPPLIERS
+===================================================== */
+
+function renderSuppliers(){
+
+    document.getElementById("suppliersTable")
+        .innerHTML=
+        db.suppliers.map(
+            (s,i)=>`
+
+                <tr>
+
+                    <td>${escapeHTML(s.name)}</td>
+                    <td>${escapeHTML(s.phone)}</td>
+                    <td>${escapeHTML(s.email)}</td>
+                    <td>${money(s.balance)}</td>
+
+                    <td>
+                        <button
+                            class="danger-btn"
+                            onclick="
+                                db.suppliers.splice(${i},1);
+                                saveDB();
+                                renderAll();
+                            "
+                        >
+                            Delete
+                        </button>
+                    </td>
+
+                </tr>
+
+            `
+        ).join("");
+
+}
+
+
+/* =====================================================
+   RENDER PURCHASES
+===================================================== */
+
+function renderPurchases(){
+
+    document.getElementById("purchaseTable")
+        .innerHTML=
+        db.purchases.map(
+            p=>`
+
+                <tr>
+                    <td>${escapeHTML(p.supplier)}</td>
+                    <td>${escapeHTML(p.invoice)}</td>
+                    <td>${money(p.amount)}</td>
+                    <td>${p.due||"-"}</td>
+                </tr>
+
+            `
+        ).join("");
+
+}
+
+
+/* =====================================================
+   RENDER QUOTATIONS
+===================================================== */
+
+function renderQuotations(){
+
+    document.getElementById("quotationTable")
+        .innerHTML=
+        db.quotations.map(
+            q=>`
+
+                <tr>
+                    <td>${q.quotation}</td>
+                    <td>${escapeHTML(q.customer)}</td>
+                    <td>${escapeHTML(q.product)}</td>
+                    <td>${money(q.total)}</td>
+                    <td>${q.valid||"-"}</td>
+                </tr>
+
+            `
+        ).join("");
+
+}
+
+
+/* =====================================================
+   RENDER EXPENSES
+===================================================== */
+
+function renderExpenses(){
+
+    const total=
+        db.expenses.reduce(
+            (s,e)=>s+Number(e.amount),0
+        );
+
+    const month=
+        new Date().toISOString().slice(0,7);
+
+    const monthTotal=
+        db.expenses
+        .filter(e=>e.date.startsWith(month))
+        .reduce(
+            (s,e)=>s+Number(e.amount),0
+        );
+
+    document.getElementById("expenseTotal")
+        .textContent=money(total);
+
+    document.getElementById("expenseMonth")
+        .textContent=money(monthTotal);
+
+    document.getElementById("expenseCount")
+        .textContent=db.expenses.length;
+
+    document.getElementById("expensesTable")
+        .innerHTML=
+        db.expenses.map(
+            (e,i)=>`
+
+                <tr>
+
+                    <td>${e.date}</td>
+
+                    <td>${escapeHTML(e.name)}</td>
+
+                    <td>${e.category}</td>
+
+                    <td>${money(e.amount)}</td>
+
+                    <td>${e.account}</td>
+
+                    <td>
+                        <button
+                            class="danger-btn"
+                            onclick="deleteExpense(${i})"
+                        >
+                            Delete
+                        </button>
+                    </td>
+
+                </tr>
+
+            `
+        ).join("");
+
+}
+
+
+/* =====================================================
+   RENDER RECURRING
+===================================================== */
+
+function renderRecurring(){
+
+    document.getElementById("recurringTable")
+        .innerHTML=
+        db.recurring.map(
+            (r,i)=>`
+
+                <tr>
+
+                    <td>${escapeHTML(r.customer)}</td>
+
+                    <td>${escapeHTML(r.description)}</td>
+
+                    <td>${money(r.amount)}</td>
+
+                    <td>${r.frequencyText}</td>
+
+                    <td>${r.nextDate}</td>
+
+                    <td>
+                        ${
+                            r.active
+                            ? `<span class="badge green">Active</span>`
+                            : `<span class="badge red">Paused</span>`
+                        }
+                    </td>
+
+                    <td>
+                        <button
+                            class="danger-btn"
+                            onclick="deleteRecurring(${i})"
+                        >
+                            Delete
+                        </button>
+                    </td>
+
+                </tr>
+
+            `
+        ).join("");
+
+}
+
+
+/* =====================================================
+   DASHBOARD
+===================================================== */
+
+function renderDashboard(){
+
+    const sales=
+        db.bills.reduce(
+            (s,b)=>s+Number(b.total),0
+        );
+
+    const purchases=
+        db.purchases.reduce(
+            (s,p)=>s+Number(p.amount),0
+        );
+
+    const expenses=
+        db.expenses.reduce(
+            (s,e)=>s+Number(e.amount),0
+        );
+
+    const paid=
+        db.payments.reduce(
+            (s,p)=>s+Number(p.amount),0
+        );
+
+    const outstanding=
+        sales-paid;
+
+    const profit=
+        sales-purchases-expenses;
+
+    document.getElementById("statSales")
+        .textContent=money(sales);
+
+    document.getElementById("statPurchases")
+        .textContent=money(purchases);
+
+    document.getElementById("statExpenses")
+        .textContent=money(expenses);
+
+    document.getElementById("statProfit")
+        .textContent=money(profit);
+
+    document.getElementById("statBills")
+        .textContent=db.bills.length;
+
+    document.getElementById("statCustomers")
+        .textContent=db.customers.length;
+
+    document.getElementById("statProducts")
+        .textContent=db.products.length;
+
+    document.getElementById("statOutstanding")
+        .textContent=money(outstanding);
+
+    const lowStock=
+        db.products.filter(
+            p=>Number(p.stock)<=Number(p.minStock)
+        );
+
+    let alerts="";
+
+    if(lowStock.length){
+
+        alerts+=`
+
+            <div class="card"
+                 style="margin-bottom:10px">
+
+                📦
+                <strong>
+                    ${lowStock.length}
+                    product(s) are low on stock.
+                </strong>
+
+            </div>
+
+        `;
+
+    }
+
+    const overdue=
+        db.bills.filter(
+            b=>b.dueDate &&
+               dateDifference(b.dueDate)<0 &&
+               b.status!=="Paid"
+        );
+
+    if(overdue.length){
+
+        alerts+=`
+
+            <div class="card"
+                 style="margin-bottom:10px">
+
+                🔴
+                <strong>
+                    ${overdue.length}
+                    invoice(s) are overdue.
+                </strong>
+
+            </div>
+
+        `;
+
+    }
+
+    if(!alerts){
+
+        alerts=
+            "<p class='muted'>No major alerts.</p>";
+
+    }
+
+    document.getElementById("dashboardAlerts")
+        .innerHTML=alerts;
+
+}
+
+
+/* =====================================================
+   PROFIT
+===================================================== */
+
+function renderProfit(){
+
+    const sales=
+        db.bills.reduce(
+            (s,b)=>s+Number(b.total),0
+        );
+
+    const purchases=
+        db.purchases.reduce(
+            (s,p)=>s+Number(p.amount),0
+        );
+
+    const expenses=
+        db.expenses.reduce(
+            (s,e)=>s+Number(e.amount),0
+        );
+
+    const profit=
+        sales-purchases-expenses;
+
+    const margin=
+        sales
+        ? profit/sales*100
+        : 0;
+
+    document.getElementById("profitSales")
+        .textContent=money(sales);
+
+    document.getElementById("profitPurchases")
+        .textContent=money(purchases);
+
+    document.getElementById("profitExpenses")
+        .textContent=money(expenses);
+
+    document.getElementById("netProfit")
+        .textContent=money(profit);
+
+    document.getElementById("profitMargin")
+        .textContent=
+        "Profit Margin: "+
+        margin.toFixed(2)+"%";
+
+}
+
+
+/* =====================================================
+   RENDER ALL
+===================================================== */
+
+function updateDashboardBusinessName(){
+    const el=document.getElementById("dashboardBusinessName");
+    if(el && typeof db!=="undefined" && db.account) el.textContent=db.account.business || "Business Owner";
+}
+
+function renderAll(){
+    updateDashboardBusinessName();
+
+    renderBills();
+    renderCustomers();
+    renderProducts();
+    renderPayments();
+    renderSuppliers();
+    renderPurchases();
+    renderQuotations();
+    renderExpenses();
+    renderRecurring();
+    renderDashboard();
+    renderProfit();
+    renderReminders();
+    renderCalendar();
+    updateDashboardDate();
+    applyTheme();
+
+}
+
+
+/* =====================================================
+   INITIALIZE
+===================================================== */
+
+loadDB();
+
+if(!db.account){
+    db.account={
+        business:"",
+        password:"",
+        currency:"₹"
+    };
+}
+
+if(db.account.business){
+
+    /*
+       Account exists.
+       Login screen remains visible.
+    */
+
+}
+
+processRecurring();
+
+</script>
+
+
+<script id="smartbill-login-enhancements-js">
+function sbPasswordIcon(show){
+  return show
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18"></path><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a19 19 0 0 1-3.1 3.9"></path><path d="M6.2 6.3C3.5 8.1 2 12 2 12s3.5 7 10 7a10.7 10.7 0 0 0 4.2-.9"></path></svg>';
+}
+function sbTogglePassword(id, btn){
+  const el=document.getElementById(id);
+  if(!el) return;
+  const show=el.type==="password";
+  el.type=show?"text":"password";
+  btn.innerHTML=sbPasswordIcon(show);
+  btn.setAttribute("aria-label",show?"Hide password":"Show password");
+  btn.title=show?"Hide password":"Show password";
+}
+document.addEventListener("DOMContentLoaded",()=>{
+  document.querySelectorAll('.password-toggle').forEach(btn=>{btn.innerHTML=sbPasswordIcon(false);});
+});
+
+document.addEventListener("DOMContentLoaded",()=>{
+  const b=document.getElementById("businessName");
+  if(b){
+    const saved=localStorage.getItem("smartBillBusinessName");
+    if(saved && !b.value) b.value=saved;
+    b.addEventListener("input",()=>localStorage.setItem("smartBillBusinessName",b.value.trim()));
+  }
+});
+</script>
+
+
+<!-- =====================================================
+     SMART BILL LATEST FEATURE ENHANCEMENTS
+     Preserves the existing Smart Bill structure.
+     Excludes Multi-User Accounts and Professional PDF Designer.
+===================================================== -->
+<style id="smartbill-latest-enhancements-css">
+.sb-feature-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sb-wa-btn{background:#16a34a!important;color:#fff!important;border:0!important;padding:8px 10px!important;border-radius:8px!important;font-weight:700}
+.sb-speak-btn{background:#7c3aed!important;color:#fff!important;border:0!important;padding:8px 10px!important;border-radius:8px!important;font-weight:700}
+.sb-mini-note{font-size:12px;color:var(--muted);margin-top:8px}
+.sb-low-stock{background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:10px;margin-top:10px}
+body.dark .sb-low-stock{background:#351b1b;border-color:#7f1d1d}
+</style>
+<script id="smartbill-latest-enhancements-js">
+(function(){
+  'use strict';
+
+  /* ---------- Safe data migration for older Smart Bill saves ---------- */
+  function sbEnsureData(){
+    if(!window.db) return;
+    const defaults={
+      bills:[],customers:[],products:[],payments:[],suppliers:[],purchases:[],
+      quotations:[],expenses:[],recurring:[],feedback:[],invoiceCounter:1000,
+      quotationCounter:1000
+    };
+    Object.keys(defaults).forEach(k=>{
+      if(!Array.isArray(defaults[k]) && (db[k]===undefined || db[k]===null)) db[k]=defaults[k];
+      if(Array.isArray(defaults[k]) && !Array.isArray(db[k])) db[k]=defaults[k];
+    });
+    if(!db.account) db.account={business:'',password:'',currency:'₹'};
+    if(!db.account.currency) db.account.currency='₹';
+  }
+
+  /* ---------- One-tap WhatsApp bill sharing ---------- */
+  window.sbWhatsAppBill=function(index){
+    const b=db.bills[index];
+    if(!b) return;
+    const text=
+      '🧾 *Smart Bill Invoice*%0A'+
+      '*Invoice:* '+encodeURIComponent(b.invoice||'')+'%0A'+
+      '*Customer:* '+encodeURIComponent(b.customer||'')+'%0A'+
+      '*Product:* '+encodeURIComponent(b.product||'')+'%0A'+
+      '*Quantity:* '+encodeURIComponent(b.qty||1)+'%0A'+
+      '*Total:* '+encodeURIComponent(money(b.total||0))+'%0A'+
+      '*Due Date:* '+encodeURIComponent(b.dueDate||'Not specified')+'%0A'+
+      '*Status:* '+encodeURIComponent(b.status||'Unpaid')+'%0A%0A'+
+      'Thank you for your business.';
+    window.open('https://wa.me/?text='+text,'_blank');
+  };
+
+  /* ---------- Speak Smart Bill AI answers aloud ---------- */
+  window.sbSpeakAI=function(){
+    const box=document.getElementById('aiMessages');
+    if(!box || !('speechSynthesis' in window)){
+      alert('Voice is not supported by this browser.');
+      return;
+    }
+    const bots=box.querySelectorAll('.ai-bot');
+    if(!bots.length) return;
+    const last=bots[bots.length-1];
+    const text=last.innerText||last.textContent||'';
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+  };
+
+  /* ---------- Stock auto-update when an invoice is created ---------- */
+  let sbOriginalAddBill=null;
+  let sbBillWrapped=false;
+  function sbWrapAddBill(){
+    if(sbBillWrapped || typeof window.addBill!=='function') return;
+    sbOriginalAddBill=window.addBill;
+    window.addBill=function(){
+      const productName=(document.getElementById('billProduct')?.value||'').trim().toLowerCase();
+      const qty=Number(document.getElementById('billQty')?.value)||0;
+      const beforeIds=(db.bills||[]).map(x=>x.id);
+      sbOriginalAddBill.apply(this,arguments);
+      const created=(db.bills||[]).find(x=>!beforeIds.includes(x.id));
+      if(created && productName && qty>0){
+        const product=(db.products||[]).find(p=>String(p.name||'').trim().toLowerCase()===productName);
+        if(product){
+          product.stock=Math.max(0,Number(product.stock||0)-qty);
+          product.lastSaleDate=today();
+          saveDB();
+          renderAll();
+          if(Number(product.stock)<=Number(product.minStock||0)){
+            setTimeout(()=>alert('Low stock alert: '+product.name+' has '+product.stock+' item(s) remaining.'),50);
+          }
+        }
+      }
+    };
+    sbBillWrapped=true;
+  }
+
+  /* ---------- Add WhatsApp action to invoice rows ---------- */
+  let sbOriginalRenderBills=null;
+  let sbRenderWrapped=false;
+  function sbWrapRenderBills(){
+    if(sbRenderWrapped || typeof window.renderBills!=='function') return;
+    sbOriginalRenderBills=window.renderBills;
+    window.renderBills=function(){
+      sbOriginalRenderBills.apply(this,arguments);
+      const body=document.getElementById('billsTable');
+      if(!body) return;
+      body.querySelectorAll('tr').forEach((row,i)=>{
+        const cell=row.lastElementChild;
+        if(!cell || cell.querySelector('.sb-wa-btn')) return;
+        const btn=document.createElement('button');
+        btn.className='sb-wa-btn';
+        btn.textContent='WhatsApp';
+        btn.title='Share invoice on WhatsApp';
+        btn.type='button';
+        btn.onclick=()=>sbWhatsAppBill(i);
+        cell.appendChild(document.createTextNode(' '));
+        cell.appendChild(btn);
+      });
+    };
+    sbRenderWrapped=true;
+  }
+
+  /* ---------- Add AI voice button without changing existing AI UI ---------- */
+  function sbAddVoiceButton(){
+    const input=document.getElementById('aiInput');
+    if(!input || document.getElementById('sbSpeakAIButton')) return;
+    const send=input.nextElementSibling;
+    if(!send) return;
+    const btn=document.createElement('button');
+    btn.id='sbSpeakAIButton';
+    btn.className='sb-speak-btn';
+    btn.type='button';
+    btn.textContent='🔊 Speak';
+    btn.onclick=sbSpeakAI;
+    send.parentNode.appendChild(btn);
+  }
+
+  /* ---------- Extra advanced AI calculations ---------- */
+  let sbOriginalAIReply=null;
+  let sbAIWrapped=false;
+  function sbWrapAI(){
+    if(sbAIWrapped || typeof window.aiReply!=='function') return;
+    sbOriginalAIReply=window.aiReply;
+    window.aiReply=function(text){
+      const raw=String(text||'').trim();
+      const lower=raw.toLowerCase();
+      const nums=(raw.match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+
+      /* Buying price + profit margin */
+      if((lower.includes('selling price') || lower.includes('sell price')) &&
+         (lower.includes('buying price') || lower.includes('buy price')) && nums.length>=2){
+        const buy=nums[0], margin=nums[1];
+        const profit=buy*margin/100, sell=buy+profit;
+        return 'Buying Price: <strong>'+money(buy)+'</strong><br>'+
+          'Profit Margin: <strong>'+margin.toFixed(2)+'%</strong><br>'+
+          'Profit: <strong>'+money(profit)+'</strong><br>'+
+          'Suggested Selling Price: <strong>'+money(sell)+'</strong>';
+      }
+
+      /* Selling price + desired profit margin -> buying price */
+      if((lower.includes('buying price') || lower.includes('buy price')) &&
+         (lower.includes('selling price') || lower.includes('sell price')) && nums.length>=2){
+        const sell=nums[0], margin=nums[1];
+        const buy=sell/(1+margin/100);
+        return 'Selling Price: <strong>'+money(sell)+'</strong><br>'+
+          'Profit Margin: <strong>'+margin.toFixed(2)+'%</strong><br>'+
+          'Estimated Buying Price: <strong>'+money(buy)+'</strong>';
+      }
+
+      /* Percentage increase/decrease */
+      if((lower.includes('increase') || lower.includes('decrease')) && nums.length>=2){
+        const amount=nums[0], rate=nums[1];
+        const delta=amount*rate/100;
+        const finalValue=lower.includes('decrease') ? amount-delta : amount+delta;
+        return 'Original: <strong>'+money(amount)+'</strong><br>'+
+          (lower.includes('decrease')?'Decrease':'Increase')+': <strong>'+money(delta)+'</strong><br>'+
+          'Final Amount: <strong>'+money(finalValue)+'</strong>';
+      }
+
+      /* GST inclusive amount */
+      if((lower.includes('gst inclusive') || lower.includes('inclusive gst')) && nums.length>=2){
+        const total=nums[0], rate=nums[1];
+        const taxable=total/(1+rate/100), tax=total-taxable;
+        return 'GST-inclusive Total: <strong>'+money(total)+'</strong><br>'+
+          'Taxable Amount: <strong>'+money(taxable)+'</strong><br>'+
+          'GST ('+rate+'%): <strong>'+money(tax)+'</strong>';
+      }
+
+      return sbOriginalAIReply.apply(this,arguments);
+    };
+    sbAIWrapped=true;
+  }
+
+  /* ---------- Reminder persistence: show important reminders on app open ---------- */
+  function sbAppOpenReminder(){
+    if(!window.db || typeof dateDifference!=='function') return;
+    const key='smartBillReminderLastShown_'+new Date().toISOString().slice(0,10);
+    if(localStorage.getItem(key)==='1') return;
+    const items=[];
+    (db.bills||[]).forEach(b=>{
+      if(!b.dueDate || b.status==='Paid') return;
+      const d=dateDifference(b.dueDate);
+      if(d<=7) items.push('• '+b.customer+' — '+money(b.total)+' — due '+b.dueDate);
+    });
+    (db.purchases||[]).forEach(p=>{
+      if(!p.due) return;
+      const d=dateDifference(p.due);
+      if(d<=7) items.push('• Supplier: '+p.supplier+' — '+money(p.amount)+' — due '+p.due);
+    });
+    const low=(db.products||[]).filter(p=>Number(p.stock)<=Number(p.minStock));
+    if(low.length) items.push('• '+low.length+' product(s) are at or below minimum stock.');
+    if(items.length && document.getElementById('app') && !document.getElementById('app').classList.contains('hidden')){
+      localStorage.setItem(key,'1');
+      setTimeout(()=>alert('Smart Bill reminders:\n\n'+items.join('\n')),250);
+    }
+  }
+
+  /* ---------- Hook into app opening while preserving existing function ---------- */
+  let sbOriginalOpenApp=null;
+  let sbOpenWrapped=false;
+  function sbWrapOpenApp(){
+    if(sbOpenWrapped || typeof window.openApp!=='function') return;
+    sbOriginalOpenApp=window.openApp;
+    window.openApp=function(){
+      sbOriginalOpenApp.apply(this,arguments);
+      sbEnsureData();
+      sbAppOpenReminder();
+      sbAddVoiceButton();
+    };
+    sbOpenWrapped=true;
+  }
+
+  function sbInit(){
+    sbEnsureData();
+    sbWrapAddBill();
+    sbWrapRenderBills();
+    sbWrapAI();
+    sbWrapOpenApp();
+    sbAddVoiceButton();
+  }
+
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',sbInit);
+  else sbInit();
+
+  /* Existing functions are declared later in the original script, so retry after load. */
+  setTimeout(sbInit,100);
+  setTimeout(sbInit,500);
+  setTimeout(sbInit,1000);
+})();
+</script>
+
+</body>
+</html>
